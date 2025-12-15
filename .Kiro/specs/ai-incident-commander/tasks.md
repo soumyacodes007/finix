@@ -141,7 +141,7 @@
   - Track usage counters and success rates
   - _Requirements: 7.1, 7.4_
 
-- [ ]* 10.2 Write property test for antibody learning cycle
+- [ ] 10.2 Write property test for antibody learning cycle
   - **Property 8: Antibody Learning Cycle**
   - **Validates: Requirements 7.1, 7.2, 7.3, 7.4**
 
@@ -160,7 +160,7 @@
   - Calculate cost prevented from budget enforcement
   - _Requirements: 8.1, 8.2, 8.3_
 
-- [ ]* 11.2 Write property test for cost accounting accuracy
+- [ ] 11.2 Write property test for cost accounting accuracy
   - **Property 9: Cost Accounting Accuracy**
   - **Validates: Requirements 8.1, 8.2, 8.3, 8.4**
 
@@ -190,7 +190,7 @@
   - Log budget enforcement actions and cost impacts
   - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-- [ ]* 13.2 Write property test for audit trail completeness
+- [ ] 13.2 Write property test for audit trail completeness
   - **Property 10: Audit Trail Completeness**
   - **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5**
 
