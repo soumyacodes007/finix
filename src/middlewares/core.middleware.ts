@@ -12,14 +12,14 @@ export const coreMiddleware: ApiMiddleware = async (req, ctx, next) => {
       logger.error('Validation error', {
         error,
         stack: error.stack,
-        errors: error.errors,
+        errors: error.issues,
       })
 
       return {
         status: 400,
         body: {
           error: 'Invalid request body',
-          data: error.errors,
+          data: error.issues,
         },
       }
     } else if (error instanceof BaseError) {

@@ -28,12 +28,53 @@ export const StepFailedEventSchema = z.object({
 
 export type StepFailedEvent = z.infer<typeof StepFailedEventSchema>
 
+// Bulk pause completed event
+export const BulkPauseCompletedEventSchema = z.object({
+  incidentId: z.string(),
+  signature: z.string(),
+  totalWorkflows: z.number(),
+  successfulPauses: z.number(),
+  failedPauses: z.number(),
+  pauseResults: z.array(z.object({
+    workflowId: z.string(),
+    status: z.enum(['success', 'failed']),
+    snapshotId: z.string().optional(),
+    error: z.string().optional()
+  })),
+  errorType: z.string(),
+  errorDetails: z.string(),
+  completedAt: z.string()
+})
+
+export type BulkPauseCompletedEvent = z.infer<typeof BulkPauseCompletedEventSchema>
+
+// Bulk resume completed event
+export const BulkResumeCompletedEventSchema = z.object({
+  incidentId: z.string(),
+  signature: z.string().optional(),
+  totalWorkflows: z.number(),
+  successfulResumes: z.number(),
+  failedResumes: z.number(),
+  resumeResults: z.array(z.object({
+    workflowId: z.string(),
+    status: z.enum(['success', 'failed']),
+    snapshotId: z.string().optional(),
+    resumedAt: z.string().optional(),
+    attemptedAt: z.string().optional(),
+    error: z.string().optional()
+  })),
+  resolutionMethod: z.enum(['patch-deployed', 'antibody-applied', 'manual']).optional(),
+  completedAt: z.string()
+})
+
+export type BulkResumeCompletedEvent = z.infer<typeof BulkResumeCompletedEventSchema>
+
 // Generic event wrapper
 export const SystemEventSchema = z.object({
   eventId: z.string(),
   eventType: EventTypeSchema,
   timestamp: z.string(),
-  data: z.record(z.any()),
+  data: z.record(z.string(), z.any()),
   traceId: z.string().optional()
 })
 

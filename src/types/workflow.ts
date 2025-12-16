@@ -8,7 +8,7 @@ export type WorkflowStatus = z.infer<typeof WorkflowStatusSchema>
 export const WorkflowSnapshotSchema = z.object({
   workflowId: z.string(),
   snapshotId: z.string(),
-  state: z.record(z.any()), // Flexible state storage
+  state: z.record(z.string(), z.any()), // Flexible state storage
   currentStep: z.string(),
   stepHistory: z.array(z.string()),
   createdAt: z.string(),

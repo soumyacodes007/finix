@@ -12,7 +12,7 @@ export const config: EventConfig = {
   input: BudgetExceededEventSchema
 }
 
-export const handler: Handlers['EnforceBudget'] = async (input, { emit, logger, state }) => {
+export const handler = async (input: any, { emit, logger, state }: any) => {
   const { workflowId, preventedCost, budgetType, estimatedCost, remainingBudget } = input
 
   logger.info('Budget enforcement triggered', {

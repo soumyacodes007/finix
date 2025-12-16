@@ -24,7 +24,7 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler: Handlers['InitializeBudget'] = async (req, { logger, state }) => {
+export const handler = async (req: any, { logger, state }: any) => {
   const { workflowId } = req.pathParams
   const { workflowType, tenantId, allocatedBudget } = req.body
 

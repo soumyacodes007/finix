@@ -32,7 +32,7 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler: Handlers['TriggerIncidentDetection'] = async (req, { emit, logger, state }) => {
+export const handler = async (req: any, { emit, logger, state }: any) => {
   const { forceDetection, windowMinutes } = req.body
 
   logger.info('Manual incident detection triggered', {
@@ -42,7 +42,7 @@ export const handler: Handlers['TriggerIncidentDetection'] = async (req, { emit,
 
   try {
     // Query recent events
-    const recentStepFailures = await state.getGroup<StepFailedEvent>('step-failures') || []
+    const recentStepFailures = await state.getGroup('step-failures') || []
     const recentBudgetFailures = await state.getGroup('budget-failures') || []
 
     // Filter to events within the specified window
@@ -57,7 +57,7 @@ export const handler: Handlers['TriggerIncidentDetection'] = async (req, { emit,
 
     // Detect incidents
     const detectionResult = monitoringService.detectIncidents(
-      filteredStepFailures,
+      filteredStepFailures as any,
       filteredBudgetFailures,
       forceDetection ? 1 : 3 // Lower threshold if forced
     )

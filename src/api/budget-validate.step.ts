@@ -35,7 +35,7 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler: Handlers['ValidateBudget'] = async (req, { emit, logger, state }) => {
+export const handler = async (req: any, { emit, logger, state }: any) => {
   const { workflowId } = req.pathParams
   const { stepName, modelType, inputTokens, estimatedDuration } = req.body
 

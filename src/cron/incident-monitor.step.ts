@@ -11,12 +11,12 @@ export const config: CronConfig = {
   flows: ['incident-management']
 }
 
-export const handler: Handlers['IncidentMonitor'] = async ({ emit, logger, state }) => {
+export const handler = async ({ emit, logger, state }: any) => {
   logger.info('Incident monitoring cycle started')
 
   try {
     // Query recent STEP_FAILED events (Requirement 2.4)
-    const recentStepFailures = await state.getGroup<StepFailedEvent>('step-failures') || []
+    const recentStepFailures = await state.getGroup('step-failures') || []
     
     // Query recent BUDGET_EXCEEDED events (Requirement 2.4)  
     const recentBudgetFailures = await state.getGroup('budget-failures') || []
@@ -39,7 +39,7 @@ export const handler: Handlers['IncidentMonitor'] = async ({ emit, logger, state
 
     // Detect incidents from failure patterns (Requirements 2.1, 2.2, 2.5)
     const detectionResult = monitoringService.detectIncidents(
-      filteredStepFailures,
+      filteredStepFailures as any,
       filteredBudgetFailures,
       3 // Threshold: 3+ failures = incident
     )

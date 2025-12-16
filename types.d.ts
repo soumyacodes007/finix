@@ -16,6 +16,12 @@ declare module 'motia' {
     'ProcessFoodOrder': EventHandler<{ email: string; quantity: number; petId: string }, { topic: 'notification'; data: { templateId: string; email: string; templateData: Record<string, unknown> } }>
     'Notification': EventHandler<{ templateId: string; email: string; templateData: Record<string, unknown> }, never>
     'ApiTrigger': ApiRouteHandler<{ pet: { name: string; photoUrl: string }; foodOrder?: { quantity: number } }, ApiResponse<200, { id: string; name: string; photoUrl: string }>, { topic: 'process-food-order'; data: { email: string; quantity: number; petId: string } }>
+    'IncidentMonitor': CronHandler<never>
+    'TriggerIncidentDetection': ApiRouteHandler<{ forceDetection: boolean; windowMinutes: number }, ApiResponse<200, { incidentsDetected: number; totalFailures: number; groupsAnalyzed: number; incidents: Array<{ incidentId: string; signature: string; errorType: string; affectedWorkflows: number }> }>, never>
+    'SimulateFailure': ApiRouteHandler<{ workflowId: string; stepName: string; errorType: string; workflowType: string; errorMessage: string }, ApiResponse<201, { message: string; failureId: string; timestamp: string }>, never>
+    'GetIncidents': ApiRouteHandler<Record<string, unknown>, ApiResponse<200, { incidents: Array<{ incidentId: string; signature: string; errorType: 'RATE_LIMIT_ERROR' | 'TIMEOUT_ERROR' | 'BUDGET_EXCEEDED'; affectedWorkflowType: string; affectedWorkflowIds: Array<string>; status: 'DETECTED' | 'RACING' | 'RESOLVED' | 'ESCALATED'; detectedAt: string; resolvedAt?: string; resolutionMethod?: 'antibody' | 'race_winner' | 'manual' | 'budget_increase'; costSaved: number; costPrevented: number; strategiesTested: number; winningStrategyId?: string }>; total: number; filtered: number }>, never>
+    'ValidateBudget': ApiRouteHandler<{ stepName: string; modelType: 'gpt-4' | 'gpt-3.5-turbo' | 'claude-sonnet' | 'claude-haiku'; inputTokens: number; estimatedDuration: number }, ApiResponse<200, { allowed: boolean; estimatedCost: number; remainingBudget: number }> | ApiResponse<403, { error: string; preventedCost: number; budgetType: string; remainingBudget: number }>, never>
+    'InitializeBudget': ApiRouteHandler<{ workflowType: string; tenantId: string; allocatedBudget?: number }, ApiResponse<201, { workflowId: string; workflowType: string; tenantId: string; allocatedBudget: number; spentBudget: number; preventedCost: number; lastUpdated: string }> | ApiResponse<409, { error: string }>, never>
   }
     
 }

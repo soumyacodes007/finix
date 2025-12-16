@@ -13,7 +13,7 @@ export const arbitraries = {
   workflowId: () => fc.string({ minLength: 8, maxLength: 32 }).map(s => `workflow-${s}`),
   
   // Generate random incident signatures (64-char hex)
-  incidentSignature: () => fc.hexaString({ minLength: 64, maxLength: 64 }),
+  incidentSignature: () => fc.string({ minLength: 64, maxLength: 64 }).filter(s => /^[a-f0-9]+$/.test(s)),
   
   // Generate random error types
   errorType: () => fc.constantFrom('RATE_LIMIT_ERROR', 'TIMEOUT_ERROR', 'BUDGET_EXCEEDED'),

@@ -28,7 +28,7 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler: Handlers['SimulateFailure'] = async (req, { logger, state }) => {
+export const handler = async (req: any, { logger, state }: any) => {
   const { workflowId, stepName, errorType, workflowType, errorMessage } = req.body
 
   logger.info('Simulating step failure', {

@@ -26,7 +26,7 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler: Handlers['GetIncidents'] = async (req, { logger, state }) => {
+export const handler = async (req: any, { logger, state }: any) => {
   const { status, errorType, limit } = req.queryParams
 
   logger.info('Retrieving incidents', {
@@ -47,13 +47,13 @@ export const handler: Handlers['GetIncidents'] = async (req, { logger, state }) 
     let filteredIncidents = allIncidents
 
     if (status) {
-      filteredIncidents = filteredIncidents.filter(incident => 
+      filteredIncidents = filteredIncidents.filter((incident: any) => 
         incident.status === status
       )
     }
 
     if (errorType) {
-      filteredIncidents = filteredIncidents.filter(incident => 
+      filteredIncidents = filteredIncidents.filter((incident: any) => 
         incident.errorType === errorType
       )
     }
@@ -67,7 +67,7 @@ export const handler: Handlers['GetIncidents'] = async (req, { logger, state }) 
     }
 
     // Sort by detection time (most recent first)
-    filteredIncidents.sort((a, b) => 
+    filteredIncidents.sort((a: any, b: any) => 
       new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime()
     )
 
