@@ -3,12 +3,12 @@
     "id": "basic-tutorial",
     "config": {
       "src\\petstore\\state-audit-cron.step.ts": {
-        "x": 217,
-        "y": 32
+        "x": -58,
+        "y": -200
       },
       "src\\petstore\\process-food-order.step.ts": {
-        "x": 226,
-        "y": 219
+        "x": 465,
+        "y": 493
       },
       "src\\petstore\\notification.step.ts": {
         "x": 729,

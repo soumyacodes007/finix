@@ -26,7 +26,9 @@
   },
   "devDependencies": {
     "@motiadev/workbench": "^0.17.6-beta.187",
+    "@types/node": "^25.0.2",
     "@types/react": "^19.1.1",
+    "fast-check": "^4.4.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.3"
   }
