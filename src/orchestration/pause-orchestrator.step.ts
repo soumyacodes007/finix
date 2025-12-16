@@ -1,5 +1,6 @@
 import type { EventConfig } from 'motia'
 import { z } from 'zod'
+import { IncidentStreamPublisher } from '../services/streaming/stream-publisher.js'
 import type { IncidentDetectionInput } from '../types/incident.js'
 
 export const config: EventConfig = {
@@ -18,14 +19,28 @@ export const config: EventConfig = {
   })
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
+export const handler = async ({ data, emit, logger, state, streamPublisher }: any) => {
   const { incidentId, signature, affectedWorkflowIds, errorType, errorDetails } = data
+  
+  const incidentStreamer = new IncidentStreamPublisher(streamPublisher)
 
   logger.info('Bulk pause operation started', {
     incidentId,
     signature,
     affectedWorkflows: affectedWorkflowIds.length,
     errorType
+  })
+
+  // Stream pause phase start (Requirement 9.1)
+  await incidentStreamer.publishIncidentProgress({
+    incidentId,
+    phase: 'paused',
+    timestamp: new Date().toISOString(),
+    details: {
+      affectedWorkflowCount: affectedWorkflowIds.length,
+      errorType,
+      signature
+    }
   })
 
   try {

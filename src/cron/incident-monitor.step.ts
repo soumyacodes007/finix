@@ -1,5 +1,6 @@
 import type { CronConfig, Handlers } from 'motia'
 import { monitoringService } from '../services/monitoring/index.js'
+import { IncidentStreamPublisher } from '../services/streaming/stream-publisher.js'
 import type { StepFailedEvent } from '../types/events.js'
 
 export const config: CronConfig = {
@@ -11,8 +12,10 @@ export const config: CronConfig = {
   flows: ['incident-management']
 }
 
-export const handler = async ({ emit, logger, state }: any) => {
+export const handler = async ({ emit, logger, state, streamPublisher }: any) => {
   logger.info('Incident monitoring cycle started')
+  
+  const incidentStreamer = new IncidentStreamPublisher(streamPublisher)
 
   try {
     // Query recent STEP_FAILED events (Requirement 2.4)
@@ -80,6 +83,18 @@ export const handler = async ({ emit, logger, state }: any) => {
         errorType: incident.errorType,
         affectedWorkflows: incident.affectedWorkflowIds.length,
         workflowType: incident.affectedWorkflowType
+      })
+
+      // Stream incident detection (Requirement 9.1)
+      await incidentStreamer.publishIncidentProgress({
+        incidentId: incident.incidentId,
+        phase: 'detected',
+        timestamp: new Date().toISOString(),
+        details: {
+          affectedWorkflowCount: incident.affectedWorkflowIds.length,
+          errorType: incident.errorType,
+          signature: incident.signature
+        }
       })
 
       // Emit INCIDENT_DETECTED event (Requirement 2.3)

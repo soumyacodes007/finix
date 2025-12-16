@@ -69,6 +69,59 @@ export const BulkResumeCompletedEventSchema = z.object({
 
 export type BulkResumeCompletedEvent = z.infer<typeof BulkResumeCompletedEventSchema>
 
+// Strategies generated event
+export const StrategiesGeneratedEventSchema = z.object({
+  incidentId: z.string(),
+  signature: z.string(),
+  strategies: z.array(z.object({
+    strategyId: z.string(),
+    incidentId: z.string(),
+    type: z.enum(['MODEL_SWAP', 'TIMEOUT_ADJUSTMENT', 'RETRY_LOGIC', 'FALLBACK_IMPLEMENTATION', 'PARAMETER_TUNING']),
+    description: z.string(),
+    patchCode: z.string(),
+    generationMethod: z.enum(['llm', 'template', 'antibody']),
+    confidence: z.number(),
+    estimatedCost: z.number().optional(),
+    estimatedDuration: z.number().optional(),
+    createdAt: z.string()
+  })),
+  generationMethod: z.enum(['llm', 'template', 'antibody']),
+  totalStrategies: z.number(),
+  generatedAt: z.string(),
+  llmModel: z.string().optional(),
+  generationDurationMs: z.number().optional()
+})
+
+export type StrategiesGeneratedEvent = z.infer<typeof StrategiesGeneratedEventSchema>
+
+// Winner selected event
+export const WinnerSelectedEventSchema = z.object({
+  incidentId: z.string(),
+  signature: z.string(),
+  winningStrategy: z.object({
+    strategyId: z.string(),
+    patchCode: z.string(),
+    fitnessScore: z.number(),
+    status: z.enum(['SUCCESS', 'FAILED', 'TIMEOUT']),
+    durationMs: z.number(),
+    costIncurred: z.number()
+  }),
+  allResults: z.array(z.object({
+    sandboxId: z.string(),
+    strategyId: z.string(),
+    status: z.enum(['SUCCESS', 'FAILED', 'TIMEOUT']),
+    durationMs: z.number(),
+    costIncurred: z.number(),
+    fitnessScore: z.number(),
+    errorMessage: z.string().optional(),
+    completedAt: z.string()
+  })),
+  racingDurationMs: z.number(),
+  selectedAt: z.string()
+})
+
+export type WinnerSelectedEvent = z.infer<typeof WinnerSelectedEventSchema>
+
 // Generic event wrapper
 export const SystemEventSchema = z.object({
   eventId: z.string(),

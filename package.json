@@ -8,6 +8,8 @@
     "start": "motia start",
     "generate-types": "motia generate-types",
     "build": "motia build",
+    "test": "jest",
+    "test:strategy": "jest src/test/run-strategy-generation-tests.ts",
     "clean": "rm -rf dist node_modules python_modules .motia .mermaid"
   },
   "keywords": [
@@ -21,14 +23,18 @@
     "@motiadev/plugin-logs": "^0.17.6-beta.187",
     "@motiadev/plugin-observability": "^0.17.6-beta.187",
     "@motiadev/plugin-states": "^0.17.6-beta.187",
+    "groq-sdk": "^0.7.0",
     "motia": "^0.17.6-beta.187",
     "zod": "^4.1.12"
   },
   "devDependencies": {
     "@motiadev/workbench": "^0.17.6-beta.187",
+    "@types/jest": "^29.5.14",
     "@types/node": "^25.0.2",
     "@types/react": "^19.1.1",
     "fast-check": "^4.4.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.6",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.3"
   }
