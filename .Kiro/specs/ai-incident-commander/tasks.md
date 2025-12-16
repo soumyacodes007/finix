@@ -16,6 +16,7 @@
 
 
 
+
 - [x] 2.1 Create budget validation API step
 
   - Implement budget-validate.step.ts with cost estimation logic
@@ -43,19 +44,27 @@
   - **Property 2: State Preservation Round Trip**
   - **Validates: Requirements 1.3, 3.2, 3.4**
 
-- [ ] 3. Implement Detection Layer (Phase 1 Foundation)
-- [ ] 3.1 Create incident monitoring cron step
+- [x] 3. Implement Detection Layer (Phase 1 Foundation)
+
+
+- [x] 3.1 Create incident monitoring cron step
+
+
   - Implement incident-monitor.step.ts with 30-second cron schedule
   - Add failure pattern detection logic (3+ failures threshold)
   - Generate consistent incident signatures using SHA256
   - Query STEP_FAILED and BUDGET_EXCEEDED events
   - _Requirements: 2.1, 2.2, 2.4, 2.5_
 
-- [ ] 3.2 Write property test for incident pattern detection
+- [x] 3.2 Write property test for incident pattern detection
+
+
   - **Property 3: Incident Pattern Detection**
   - **Validates: Requirements 2.1, 2.2, 2.5**
 
-- [ ] 3.3 Add incident detection event emission
+- [x] 3.3 Add incident detection event emission
+
+
   - Emit INCIDENT_DETECTED events with affected workflow IDs
   - Include incident signature and error classification
   - _Requirements: 2.3_
