@@ -11,22 +11,33 @@
   - Set up testing framework with fast-check for property-based testing
   - _Requirements: 1.1, 2.2, 5.4_
 
-- [ ] 2. Implement Budget Guard Layer (Phase 1 Foundation)
-- [ ] 2.1 Create budget validation API step
+- [x] 2. Implement Budget Guard Layer (Phase 1 Foundation)
+
+
+
+
+- [x] 2.1 Create budget validation API step
+
   - Implement budget-validate.step.ts with cost estimation logic
   - Add hierarchical budget checking (workflow → workflow-type → tenant)
   - Include model-based cost estimation (GPT-4, GPT-3.5, Claude pricing)
+
   - _Requirements: 1.1, 1.2, 1.5_
 
-- [ ] 2.2 Write property test for budget enforcement hierarchy
+- [x] 2.2 Write property test for budget enforcement hierarchy
+
   - **Property 1: Budget Enforcement Hierarchy**
   - **Validates: Requirements 1.1, 1.2, 1.4, 1.5**
 
-- [ ] 2.3 Create budget enforcement event step
+- [x] 2.3 Create budget enforcement event step
+
+
   - Implement budget-enforce.step.ts to handle BUDGET_EXCEEDED events
   - Add workflow pausing with state snapshot preservation
   - Track prevented cost amounts in state management
   - _Requirements: 1.2, 1.3, 1.4_
+
+
 
 - [ ] 2.4 Write property test for state preservation round trip
   - **Property 2: State Preservation Round Trip**
