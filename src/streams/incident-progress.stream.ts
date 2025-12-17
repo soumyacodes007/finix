@@ -1,4 +1,4 @@
-import { StreamConfig } from '@motia/core'
+import { StreamConfig } from '@motiadev/core'
 import { z } from 'zod'
 
 /**
@@ -35,8 +35,7 @@ export const config: StreamConfig = {
     }).optional()
   }),
   baseConfig: { 
-    storageType: 'default',
-    retentionHours: 24 // Keep 24 hours of incident progress
+    storageType: 'default'
   }
 }
 

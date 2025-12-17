@@ -1,4 +1,4 @@
-import { StreamPublisher } from '@motia/core'
+// StreamPublisher is provided by the Motia context
 import { IncidentProgressEvent } from '../../streams/incident-progress.stream'
 import { StrategyRacingEvent } from '../../streams/strategy-racing.stream'
 import { AntibodyHealingEvent } from '../../streams/antibody-healing.stream'
@@ -10,7 +10,7 @@ import { CostMetricsEvent } from '../../streams/cost-metrics.stream'
  * Requirements: 9.1, 9.2, 9.4, 9.5
  */
 export class IncidentStreamPublisher {
-  constructor(private streamPublisher: StreamPublisher) {}
+  constructor(private streamPublisher: any) {}
 
   /**
    * Publish incident progress update
@@ -78,7 +78,7 @@ export class IncidentStreamPublisher {
   async publishStrategyResults(incidentId: string, results: Array<{
     strategyId: string
     sandboxId: string
-    type: StrategyRacingEvent['strategyDetails']['type']
+    type: 'MODEL_SWAP' | 'TIMEOUT_ADJUSTMENT' | 'RETRY_LOGIC' | 'FALLBACK_IMPLEMENTATION' | 'PARAMETER_TUNING'
     description: string
     status: StrategyRacingEvent['status']
     durationMs: number
@@ -157,5 +157,65 @@ export class IncidentStreamPublisher {
         costSaved
       }
     })
+  }
+
+  /**
+   * Publish simple cost update (for testing)
+   */
+  async publishSimpleCostUpdate(update: {
+    incidentId: string
+    costSaved: number
+    costPrevented: number
+    updateType: string
+    workflowId: string
+    timestamp: string
+  }): Promise<void> {
+    // Convert simple update to full CostMetricsEvent format
+    const costMetricsEvent: CostMetricsEvent = {
+      timestamp: update.timestamp,
+      metrics: {
+        costSaved: {
+          total: update.costSaved,
+          recent: update.costSaved,
+          byWorkflowType: {},
+          byErrorType: {},
+          trend: 'stable' as const,
+          lastIncident: {
+            incidentId: update.incidentId,
+            amount: update.costSaved,
+            timestamp: update.timestamp
+          }
+        },
+        costPrevented: {
+          total: update.costPrevented,
+          recent: update.costPrevented,
+          byWorkflowType: {},
+          byBudgetType: {},
+          trend: 'stable' as const,
+          lastPrevention: {
+            workflowId: update.workflowId,
+            amount: update.costPrevented,
+            timestamp: update.timestamp
+          }
+        },
+        totalSavings: update.costSaved + update.costPrevented,
+        savingsBreakdown: {
+          reactive: update.costSaved,
+          proactive: update.costPrevented,
+          reactivePercentage: 50,
+          proactivePercentage: 50
+        },
+        roi: 1.0,
+        efficiency: {
+          score: 0.8,
+          trend: 'stable' as const,
+          factors: []
+        },
+        recentActivity: []
+      },
+      updateTrigger: 'manual_refresh' as const
+    }
+    
+    await this.publishCostMetrics(costMetricsEvent)
   }
 }

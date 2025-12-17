@@ -8,6 +8,7 @@ export const config: ApiRouteConfig = {
   method: 'GET',
   path: '/cost-display',
   description: 'Retrieves formatted cost metrics for UI display with separate Cost Saved and Cost Prevented counters',
+  emits: [],
   responseSchema: {
     200: z.object({
       costSaved: z.object({

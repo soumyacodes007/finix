@@ -8,57 +8,46 @@ export const config: EventConfig = {
   subscribes: ['bulk-resume-completed', 'budget-exceeded', 'antibody-applied', 'patch-deployed'],
   emits: ['cost-metrics-updated'],
   description: 'Integrates cost tracking across all incident resolution and budget enforcement events',
-  input: z.union([
-    // Bulk resume completed event
-    z.object({
-      eventType: z.literal('bulk-resume-completed'),
-      incidentId: z.string(),
-      signature: z.string().optional(),
-      totalWorkflows: z.number(),
-      successfulResumes: z.number(),
-      failedResumes: z.number(),
-      resolutionMethod: z.enum(['patch-deployed', 'antibody-applied']).optional(),
-      completedAt: z.string()
-    }),
-    // Budget exceeded event
-    z.object({
-      eventType: z.literal('budget-exceeded'),
-      workflowId: z.string(),
-      preventedCost: z.number(),
-      budgetType: z.enum(['workflow', 'workflow-type', 'tenant']),
-      estimatedCost: z.number(),
-      remainingBudget: z.number(),
-      modelType: z.string().optional(),
-      stepName: z.string().optional(),
-      workflowType: z.string().optional()
-    }),
-    // Antibody applied event
-    z.object({
-      eventType: z.literal('antibody-applied'),
-      incidentId: z.string(),
-      signature: z.string(),
-      antibodyId: z.string(),
-      affectedWorkflowIds: z.array(z.string()),
-      applicationDurationMs: z.number(),
-      appliedAt: z.string()
-    }),
-    // Patch deployed event
-    z.object({
-      eventType: z.literal('patch-deployed'),
-      incidentId: z.string(),
-      signature: z.string(),
-      strategyId: z.string(),
-      patchId: z.string(),
-      affectedWorkflowIds: z.array(z.string()),
-      deploymentDurationMs: z.number(),
-      deployedAt: z.string(),
-      patchDetails: z.object({
-        type: z.string(),
-        configuration: z.any(),
-        source: z.string()
-      })
-    })
-  ])
+  input: z.object({
+    eventType: z.enum(['bulk-resume-completed', 'budget-exceeded', 'antibody-applied', 'patch-deployed']),
+    // Common fields
+    incidentId: z.string().optional(),
+    signature: z.string().optional(),
+    
+    // Bulk resume completed fields
+    totalWorkflows: z.number().optional(),
+    successfulResumes: z.number().optional(),
+    failedResumes: z.number().optional(),
+    resolutionMethod: z.enum(['patch-deployed', 'antibody-applied']).optional(),
+    completedAt: z.string().optional(),
+    
+    // Budget exceeded fields
+    workflowId: z.string().optional(),
+    preventedCost: z.number().optional(),
+    budgetType: z.enum(['workflow', 'workflow-type', 'tenant']).optional(),
+    estimatedCost: z.number().optional(),
+    remainingBudget: z.number().optional(),
+    modelType: z.string().optional(),
+    stepName: z.string().optional(),
+    workflowType: z.string().optional(),
+    
+    // Antibody applied fields
+    antibodyId: z.string().optional(),
+    affectedWorkflowIds: z.array(z.string()).optional(),
+    applicationDurationMs: z.number().optional(),
+    appliedAt: z.string().optional(),
+    
+    // Patch deployed fields
+    strategyId: z.string().optional(),
+    patchId: z.string().optional(),
+    deploymentDurationMs: z.number().optional(),
+    deployedAt: z.string().optional(),
+    patchDetails: z.object({
+      type: z.string(),
+      configuration: z.any(),
+      source: z.string()
+    }).optional()
+  })
 }
 
 export const handler = async ({ data, emit, logger, state }: any) => {

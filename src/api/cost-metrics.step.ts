@@ -8,27 +8,28 @@ export const config: ApiRouteConfig = {
   method: 'GET',
   path: '/cost-metrics',
   description: 'Retrieves comprehensive cost tracking metrics for the AI Incident Commander',
-  querySchema: z.object({
-    period: z.enum(['current', 'daily', 'weekly', 'monthly']).optional().default('current'),
-    startDate: z.string().optional(),
-    endDate: z.string().optional(),
-    format: z.enum(['summary', 'detailed', 'report']).optional().default('summary')
-  }),
+  emits: [],
+  queryParams: [
+    { name: 'period', description: 'Time period for metrics (current, daily, weekly, monthly)' },
+    { name: 'startDate', description: 'Start date for custom period (ISO 8601)' },
+    { name: 'endDate', description: 'End date for custom period (ISO 8601)' },
+    { name: 'format', description: 'Response format (summary, detailed, report)' }
+  ],
   responseSchema: {
     200: z.object({
       metrics: z.object({
         costSaved: z.object({
           total: z.number(),
-          byIncident: z.record(z.number()),
-          byWorkflowType: z.record(z.number()),
-          byErrorType: z.record(z.number()),
+          byIncident: z.record(z.string(), z.number()),
+          byWorkflowType: z.record(z.string(), z.number()),
+          byErrorType: z.record(z.string(), z.number()),
           lastUpdated: z.string()
         }),
         costPrevented: z.object({
           total: z.number(),
-          byWorkflow: z.record(z.number()),
-          byWorkflowType: z.record(z.number()),
-          byBudgetType: z.record(z.number()),
+          byWorkflow: z.record(z.string(), z.number()),
+          byWorkflowType: z.record(z.string(), z.number()),
+          byBudgetType: z.record(z.string(), z.number()),
           lastUpdated: z.string()
         }),
         totalSavings: z.number(),

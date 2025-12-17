@@ -1,4 +1,4 @@
-import { StreamConfig } from '@motia/core'
+import { StreamConfig } from '@motiadev/core'
 import { z } from 'zod'
 
 /**
@@ -28,8 +28,7 @@ export const config: StreamConfig = {
     }).optional()
   }),
   baseConfig: { 
-    storageType: 'default',
-    retentionHours: 12 // Keep 12 hours of racing data
+    storageType: 'default'
   }
 }
 
@@ -47,7 +46,7 @@ export interface StrategyRacingEvent {
     errorMessage?: string
   }
   strategyDetails?: {
-    type: 'MODEL_SWAP' | 'TIMEOUT' | 'RETRY' | 'FALLBACK' | 'PARAMETER'
+    type: 'MODEL_SWAP' | 'TIMEOUT_ADJUSTMENT' | 'RETRY_LOGIC' | 'FALLBACK_IMPLEMENTATION' | 'PARAMETER_TUNING'
     description: string
     isWinner?: boolean
   }

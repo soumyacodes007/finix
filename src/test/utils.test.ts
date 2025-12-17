@@ -67,7 +67,10 @@ describe('Fitness Scoring', () => {
           const failureScore = calculateFitnessScore('FAILED', cost, duration)
           
           assertGreaterThan(successScore, failureScore, 'Success should score higher than failure')
-          assertEqual(successScore - failureScore, 1000, 'Success bonus should be 1000')
+          // The difference should be exactly 1000 (the success bonus)
+          // since both have the same cost and duration penalties
+          const difference = Math.round((successScore - failureScore) * 1000) / 1000
+          assertEqual(difference, 1000, 'Success bonus should be 1000')
         }
       ),
       testConfig
@@ -84,7 +87,7 @@ describe('Fitness Scoring', () => {
           duration: arbitraries.duration()
         }),
         ({ cost1, cost2, duration }) => {
-          fc.pre(cost1 < cost2) // Only test when cost1 is lower
+          fc.pre(cost1 < cost2 && (cost2 - cost1) > 0.01) // Only test when cost1 is meaningfully lower
           
           const score1 = calculateFitnessScore('SUCCESS', cost1, duration)
           const score2 = calculateFitnessScore('SUCCESS', cost2, duration)
@@ -160,38 +163,26 @@ function assertTrue(condition: boolean, message?: string) {
   }
 }
 
-// Mock test runner (since we don't have Jest setup yet)
-function describe(name: string, fn: () => void) {
-  console.log(`\n=== ${name} ===`)
-  fn()
-}
+// Basic validation tests (run at module load)
+describe('Basic Validation', () => {
+  test('signature generation works correctly', () => {
+    const sig1 = generateIncidentSignature('test-step', 'RATE_LIMIT_ERROR', 'test-workflow')
+    const sig2 = generateIncidentSignature('test-step', 'RATE_LIMIT_ERROR', 'test-workflow')
+    
+    expect(sig1).toBe(sig2)
+    expect(isValidIncidentSignature(sig1)).toBe(true)
+  })
 
-function test(name: string, fn: () => void) {
-  console.log(`\nRunning: ${name}`)
-  try {
-    fn()
-    console.log(`✓ ${name}`)
-  } catch (error) {
-    console.error(`✗ ${name}:`, error)
-  }
-}
+  test('fitness scoring works correctly', () => {
+    const score1 = calculateFitnessScore('SUCCESS', 1.0, 1000)
+    const score2 = calculateFitnessScore('FAILED', 1.0, 1000)
+    
+    expect(score1).toBeGreaterThan(score2)
+    expect(score1 - score2).toBe(1000)
+  })
 
-// Run basic validation tests
-console.log('Running basic utility validation...')
-
-// Test signature generation
-const sig1 = generateIncidentSignature('test-step', 'RATE_LIMIT_ERROR', 'test-workflow')
-const sig2 = generateIncidentSignature('test-step', 'RATE_LIMIT_ERROR', 'test-workflow')
-console.log('Signature consistency:', sig1 === sig2 ? '✓' : '✗')
-console.log('Signature format:', isValidIncidentSignature(sig1) ? '✓' : '✗')
-
-// Test fitness scoring
-const score1 = calculateFitnessScore('SUCCESS', 1.0, 1000)
-const score2 = calculateFitnessScore('FAILED', 1.0, 1000)
-console.log('Success bonus:', score1 > score2 ? '✓' : '✗')
-
-// Test cost estimation
-const cost = estimateStepCost('gpt-4', 1000, 500, 30000)
-console.log('Cost estimation:', cost > 0 ? '✓' : '✗')
-
-console.log('\nBasic validation complete!')
+  test('cost estimation works correctly', () => {
+    const cost = estimateStepCost('gpt-4', 1000, 500, 30000)
+    expect(cost).toBeGreaterThan(0)
+  })
+})

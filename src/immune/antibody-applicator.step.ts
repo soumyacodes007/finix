@@ -524,22 +524,22 @@ async function applyParameterConfiguration(strategyData: any, incident: any, sta
 /**
  * Helper function to determine strategy type from antibody strategy code
  */
-function determineStrategyType(strategyCode: string): 'MODEL_SWAP' | 'TIMEOUT' | 'RETRY' | 'FALLBACK' | 'PARAMETER' {
+function determineStrategyType(strategyCode: string): 'MODEL_SWAP' | 'TIMEOUT_ADJUSTMENT' | 'RETRY_LOGIC' | 'FALLBACK_IMPLEMENTATION' | 'PARAMETER_TUNING' {
   try {
     const strategyData = JSON.parse(strategyCode)
     
     if (strategyData.model && strategyData.provider) {
       return 'MODEL_SWAP'
     } else if (strategyData.timeout !== undefined) {
-      return 'TIMEOUT'
+      return 'TIMEOUT_ADJUSTMENT'
     } else if (strategyData.maxRetries !== undefined) {
-      return 'RETRY'
+      return 'RETRY_LOGIC'
     } else if (strategyData.fallbackModel) {
-      return 'FALLBACK'
+      return 'FALLBACK_IMPLEMENTATION'
     } else {
-      return 'PARAMETER'
+      return 'PARAMETER_TUNING'
     }
   } catch {
-    return 'PARAMETER' // Default fallback
+    return 'PARAMETER_TUNING' // Default fallback
   }
 }

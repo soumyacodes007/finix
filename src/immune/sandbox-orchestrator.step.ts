@@ -34,7 +34,7 @@ export const config: EventConfig = {
   })
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
+export const handler = async ({ data, emit, logger, state, streamPublisher }: any) => {
   const { incidentId, signature, strategies } = data as StrategiesGeneratedEvent
 
   logger.info('Sandbox racing started', {
@@ -43,7 +43,18 @@ export const handler = async ({ data, emit, logger, state }: any) => {
     strategiesCount: strategies.length
   })
 
+  const incidentStreamer = new IncidentStreamPublisher(streamPublisher)
   const startTime = Date.now()
+
+  // Stream sandbox racing phase start (Requirement 9.1)
+  await incidentStreamer.publishIncidentProgress({
+    incidentId,
+    phase: 'sandbox_racing',
+    timestamp: new Date().toISOString(),
+    details: {
+      strategiesGenerated: strategies.length
+    }
+  })
 
   try {
     // Validate we have exactly 5 strategies (Requirement 5.1)
@@ -61,11 +72,25 @@ export const handler = async ({ data, emit, logger, state }: any) => {
         strategyType: strategy.type
       })
 
+      // Stream sandbox start (Requirement 9.2)
+      await incidentStreamer.publishStrategyRacing({
+        incidentId,
+        strategyId: strategy.strategyId,
+        sandboxId,
+        status: 'started',
+        timestamp: new Date().toISOString(),
+        strategyDetails: {
+          type: strategy.type,
+          description: strategy.description
+        }
+      })
+
       return await runStrategyInSandbox(
         sandboxId,
         strategy,
         state,
-        logger
+        logger,
+        incidentStreamer
       )
     })
 
@@ -128,6 +153,23 @@ export const handler = async ({ data, emit, logger, state }: any) => {
       await state.set('sandbox-results', result.sandboxId, result)
     }
 
+    // Stream all strategy results (Requirement 9.2)
+    await incidentStreamer.publishStrategyResults(
+      incidentId,
+      processedResults.map(result => ({
+        strategyId: result.strategyId,
+        sandboxId: result.sandboxId,
+        type: strategies.find(s => s.strategyId === result.strategyId)?.type || 'PARAMETER_TUNING',
+        description: strategies.find(s => s.strategyId === result.strategyId)?.description || '',
+        status: mapSandboxStatusToStreamStatus(result.status),
+        durationMs: result.durationMs,
+        costIncurred: result.costIncurred,
+        fitnessScore: result.fitnessScore,
+        errorMessage: result.errorMessage,
+        isWinner: false // Will be updated below
+      }))
+    )
+
     // Calculate fitness scores and select winner (Requirement 5.4, 5.5)
     const winner = selectWinningStrategy(processedResults)
     const summary = getSandboxSummary(processedResults)
@@ -159,6 +201,35 @@ export const handler = async ({ data, emit, logger, state }: any) => {
     }
 
     if (winner) {
+      // Stream winner selection (Requirement 9.1)
+      await incidentStreamer.publishIncidentProgress({
+        incidentId,
+        phase: 'winner_selected',
+        timestamp: new Date().toISOString(),
+        details: {
+          winningStrategyId: winner.strategyId
+        }
+      })
+
+      // Update winner in strategy results stream
+      await incidentStreamer.publishStrategyRacing({
+        incidentId,
+        strategyId: winner.strategyId,
+        sandboxId: winner.sandboxId,
+        status: 'completed',
+        timestamp: new Date().toISOString(),
+        metrics: {
+          durationMs: winner.durationMs,
+          costIncurred: winner.costIncurred,
+          fitnessScore: winner.fitnessScore
+        },
+        strategyDetails: {
+          type: strategies.find(s => s.strategyId === winner.strategyId)?.type || 'PARAMETER_TUNING',
+          description: strategies.find(s => s.strategyId === winner.strategyId)?.description || '',
+          isWinner: true
+        }
+      })
+
       // Emit WINNER_SELECTED event (Requirement 5.5)
       await emit({
         topic: 'winner-selected',
@@ -267,7 +338,8 @@ async function runStrategyInSandbox(
   sandboxId: string,
   strategy: any,
   state: any,
-  logger: any
+  logger: any,
+  incidentStreamer: IncidentStreamPublisher
 ): Promise<SandboxResult> {
   const startTime = Date.now()
   
@@ -276,6 +348,19 @@ async function runStrategyInSandbox(
       sandboxId,
       strategyId: strategy.strategyId,
       strategyType: strategy.type
+    })
+
+    // Stream sandbox running status (Requirement 9.2)
+    await incidentStreamer.publishStrategyRacing({
+      incidentId: strategy.incidentId,
+      strategyId: strategy.strategyId,
+      sandboxId,
+      status: 'running',
+      timestamp: new Date().toISOString(),
+      metrics: {
+        durationMs: 0,
+        costIncurred: 0
+      }
     })
 
     // Apply repair strategy to sandbox instance (Requirement 5.2)
@@ -301,6 +386,20 @@ async function runStrategyInSandbox(
       errorMessage: executionResult.success ? undefined : executionResult.error,
       completedAt: new Date().toISOString()
     }
+
+    // Stream sandbox completion (Requirement 9.2)
+    await incidentStreamer.publishStrategyRacing({
+      incidentId: strategy.incidentId,
+      strategyId: strategy.strategyId,
+      sandboxId,
+      status: 'completed',
+      timestamp: new Date().toISOString(),
+      metrics: {
+        durationMs,
+        costIncurred,
+        fitnessScore
+      }
+    })
 
     logger.info('Sandbox execution completed', {
       sandboxId,
@@ -538,4 +637,20 @@ function getStrategyExecutionDelay(strategyType: string): number {
   }
   
   return delays[strategyType as keyof typeof delays] || 1000
+}
+
+/**
+ * Maps SandboxStatus to StrategyRacingEvent status
+ */
+function mapSandboxStatusToStreamStatus(status: SandboxStatus): 'started' | 'running' | 'completed' | 'failed' | 'timeout' {
+  switch (status) {
+    case 'SUCCESS':
+      return 'completed'
+    case 'FAILED':
+      return 'failed'
+    case 'TIMEOUT':
+      return 'timeout'
+    default:
+      return 'failed'
+  }
 }

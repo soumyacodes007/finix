@@ -11,7 +11,7 @@ export const StrategyTypeSchema = z.enum([
 
 export type StrategyType = z.infer<typeof StrategyTypeSchema>
 
-export const GenerationMethodSchema = z.enum(['llm', 'template', 'antibody'])
+export const GenerationMethodSchema = z.enum(['llm', 'template', 'antibody', 'immune_system_learned'])
 export type GenerationMethod = z.infer<typeof GenerationMethodSchema>
 
 // Repair strategy model

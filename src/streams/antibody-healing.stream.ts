@@ -1,4 +1,4 @@
-import { StreamConfig } from '@motia/core'
+import { StreamConfig } from '@motiadev/core'
 import { z } from 'zod'
 
 /**
@@ -19,7 +19,7 @@ export const config: StreamConfig = {
       timesApplied: z.number(),
       successRate: z.number(),
       avgRecoveryTimeMs: z.number(),
-      strategyType: z.enum(['MODEL_SWAP', 'TIMEOUT', 'RETRY', 'FALLBACK', 'PARAMETER'])
+      strategyType: z.enum(['MODEL_SWAP', 'TIMEOUT_ADJUSTMENT', 'RETRY_LOGIC', 'FALLBACK_IMPLEMENTATION', 'PARAMETER_TUNING'])
     }),
     healingMetrics: z.object({
       instantHeal: z.boolean(),
@@ -30,8 +30,7 @@ export const config: StreamConfig = {
     }).optional()
   }),
   baseConfig: { 
-    storageType: 'default',
-    retentionHours: 48 // Keep 48 hours of antibody healing data
+    storageType: 'default'
   }
 }
 
@@ -46,7 +45,7 @@ export interface AntibodyHealingEvent {
     timesApplied: number
     successRate: number
     avgRecoveryTimeMs: number
-    strategyType: 'MODEL_SWAP' | 'TIMEOUT' | 'RETRY' | 'FALLBACK' | 'PARAMETER'
+    strategyType: 'MODEL_SWAP' | 'TIMEOUT_ADJUSTMENT' | 'RETRY_LOGIC' | 'FALLBACK_IMPLEMENTATION' | 'PARAMETER_TUNING'
   }
   healingMetrics?: {
     instantHeal: boolean

@@ -53,7 +53,7 @@ const sandboxResultArb = fc.record({
   durationMs: fc.integer({ min: 100, max: 60000 }),
   costIncurred: fc.float({ min: 0.1, max: 10, noNaN: true }),
   fitnessScore: fc.float({ min: -1000, max: 1000, noNaN: true }),
-  errorMessage: fc.option(fc.string({ minLength: 10, maxLength: 100 })),
+  errorMessage: fc.option(fc.string({ minLength: 10, maxLength: 100 }), { nil: undefined }),
   completedAt: fc.date().map(d => d.toISOString())
 })
 

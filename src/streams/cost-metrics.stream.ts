@@ -1,18 +1,15 @@
 import type { StreamConfig } from 'motia'
 import { z } from 'zod'
 
-export const config: StreamConfig = {
-  name: 'costMetrics',
-  description: 'Real-time cost metrics stream for displaying Cost Saved and Cost Prevented counters',
-  schema: z.object({
+const costMetricsSchema = z.object({
     timestamp: z.string(),
     metrics: z.object({
       // Separate counters for Cost Saved (reactive) and Cost Prevented (proactive)
       costSaved: z.object({
         total: z.number(),
         recent: z.number(), // Last 24 hours
-        byWorkflowType: z.record(z.number()),
-        byErrorType: z.record(z.number()),
+        byWorkflowType: z.record(z.string(), z.number()),
+        byErrorType: z.record(z.string(), z.number()),
         trend: z.enum(['increasing', 'decreasing', 'stable']),
         lastIncident: z.object({
           incidentId: z.string(),
@@ -23,8 +20,8 @@ export const config: StreamConfig = {
       costPrevented: z.object({
         total: z.number(),
         recent: z.number(), // Last 24 hours
-        byWorkflowType: z.record(z.number()),
-        byBudgetType: z.record(z.number()),
+        byWorkflowType: z.record(z.string(), z.number()),
+        byBudgetType: z.record(z.string(), z.number()),
         trend: z.enum(['increasing', 'decreasing', 'stable']),
         lastPrevention: z.object({
           workflowId: z.string(),
@@ -57,7 +54,13 @@ export const config: StreamConfig = {
       }))
     }),
     updateTrigger: z.enum(['incident_resolved', 'budget_prevented', 'periodic_update', 'manual_refresh'])
-  }),
+  })
+
+export type CostMetricsEvent = z.infer<typeof costMetricsSchema>
+
+export const config: StreamConfig = {
+  name: 'costMetrics',
+  schema: costMetricsSchema,
   baseConfig: {
     storageType: 'default'
   }

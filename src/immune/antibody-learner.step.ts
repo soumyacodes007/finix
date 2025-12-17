@@ -29,6 +29,7 @@ export const config: EventConfig = {
 
 export const handler = async ({ data, emit, logger, state }: any) => {
   const { incidentId, signature, successfulResumes, totalWorkflows, resolutionMethod } = data
+  const failedResumes = totalWorkflows - successfulResumes
 
   logger.info('Antibody learning process started', {
     incidentId,

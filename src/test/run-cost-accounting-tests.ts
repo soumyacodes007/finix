@@ -30,7 +30,7 @@ const incidentArb = fc.record({
   costSaved: fc.float({ min: 0, max: 1000 }),
   costPrevented: fc.float({ min: 0, max: 1000 }),
   strategiesTested: fc.integer({ min: 0, max: 5 }),
-  winningStrategyId: fc.option(fc.string())
+  winningStrategyId: fc.option(fc.string(), { nil: undefined })
 })
 
 // Generate budget prevention data
@@ -40,9 +40,9 @@ const budgetPreventionArb = fc.record({
   budgetType: budgetTypeArb,
   estimatedCost: fc.float({ min: 1, max: 1000 }),
   remainingBudget: fc.float({ min: 0, max: 10000 }),
-  modelType: fc.option(fc.constantFrom('gpt-4', 'gpt-3.5-turbo', 'claude-sonnet')),
-  stepName: fc.option(fc.constantFrom('llm-call', 'data-processing', 'validation')),
-  workflowType: fc.option(fc.constantFrom('research-agent', 'data-pipeline', 'content-generation'))
+  modelType: fc.option(fc.constantFrom('gpt-4', 'gpt-3.5-turbo', 'claude-sonnet'), { nil: undefined }),
+  stepName: fc.option(fc.constantFrom('llm-call', 'data-processing', 'validation'), { nil: undefined }),
+  workflowType: fc.option(fc.constantFrom('research-agent', 'data-pipeline', 'content-generation'), { nil: undefined })
 })
 
 // Mock state management for cost tracking
@@ -308,13 +308,13 @@ describe('Cost Accounting Accuracy Property Tests', () => {
   test('Property 9: Cost Accounting Accuracy - cost estimate updates preserve mathematical relationships', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.array(workflowIdArb, { minLength: 1, max: 10 }),
+        fc.array(workflowIdArb, { minLength: 1, maxLength: 10 }),
         fc.constantFrom('MODEL_SWAP', 'TIMEOUT_ADJUSTMENT', 'RETRY_LOGIC', 'FALLBACK_IMPLEMENTATION', 'PARAMETER_TUNING'),
         fc.record({
-          model: fc.option(fc.string()),
-          timeout: fc.option(fc.integer({ min: 1, max: 300 })),
-          maxRetries: fc.option(fc.integer({ min: 1, max: 10 })),
-          batchSize: fc.option(fc.integer({ min: 1, max: 100 }))
+          model: fc.option(fc.string(), { nil: undefined }),
+          timeout: fc.option(fc.integer({ min: 1, max: 300 }), { nil: undefined }),
+          maxRetries: fc.option(fc.integer({ min: 1, max: 10 }), { nil: undefined }),
+          batchSize: fc.option(fc.integer({ min: 1, max: 100 }), { nil: undefined })
         }),
         async (workflowIds, strategyType, configChanges) => {
           // Arrange

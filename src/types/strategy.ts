@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Strategy types
-export const StrategyTypeSchema = z.enum(['MODEL_SWAP', 'TIMEOUT', 'RETRY', 'FALLBACK', 'PARAMETER'])
+export const StrategyTypeSchema = z.enum(['MODEL_SWAP', 'TIMEOUT_ADJUSTMENT', 'RETRY_LOGIC', 'FALLBACK_IMPLEMENTATION', 'PARAMETER_TUNING'])
 export type StrategyType = z.infer<typeof StrategyTypeSchema>
 
 export const GenerationMethodSchema = z.enum(['llm', 'template', 'antibody'])
