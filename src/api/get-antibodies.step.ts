@@ -12,6 +12,7 @@ export const config: ApiRouteConfig = {
   method: 'GET',
   path: '/antibodies',
   description: 'Retrieve antibody library with filtering, sorting, and analytics',
+  flows: ['incident-management'],
   emits: [],
 
   responseSchema: {
@@ -66,8 +67,9 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ query, logger, state }: any) => {
+export const handler = async (req: any, { logger, state }: any) => {
   // Parse and validate query parameters manually
+  const query = req.query || {}
   const validatedQuery = {
     incidentSignature: query.incidentSignature,
     strategyType: query.strategyType ? (Array.isArray(query.strategyType) ? query.strategyType : [query.strategyType]) : undefined,
@@ -129,8 +131,30 @@ export const handler = async ({ query, logger, state }: any) => {
       }
     }
 
-    // Get all antibodies
-    const allAntibodies = await getAllAntibodies(state, logger)
+    // Get all antibodies - use same logic as test endpoint that works
+    const antibodiesGroup = await state.getGroup('antibodies') || {}
+    let allAntibodies: any[] = []
+    
+    logger.info('Antibodies group debug', {
+      groupType: Array.isArray(antibodiesGroup) ? 'array' : 'object',
+      groupLength: Array.isArray(antibodiesGroup) ? antibodiesGroup.length : Object.keys(antibodiesGroup).length,
+      groupKeys: Array.isArray(antibodiesGroup) ? 'array-indices' : Object.keys(antibodiesGroup)
+    })
+    
+    // Handle both array and object formats - same logic as working test endpoint
+    if (Array.isArray(antibodiesGroup)) {
+      allAntibodies = antibodiesGroup
+    } else {
+      allAntibodies = Object.values(antibodiesGroup)
+    }
+    
+    // Filter out any invalid entries
+    allAntibodies = allAntibodies.filter(a => a && a.antibodyId)
+    
+    logger.info('Antibodies retrieved directly', {
+      count: allAntibodies.length,
+      antibodyIds: allAntibodies.map(a => a.antibodyId)
+    })
     
     // Apply filters
     const filteredAntibodies = applyAntibodyFilters(allAntibodies, {
@@ -206,10 +230,36 @@ export const handler = async ({ query, logger, state }: any) => {
 async function getAllAntibodies(state: any, logger: any): Promise<any[]> {
   try {
     const antibodiesGroup = await state.getGroup('antibodies') || {}
-    return Object.values(antibodiesGroup)
+    
+    logger.info('getAllAntibodies debug', {
+      groupType: Array.isArray(antibodiesGroup) ? 'array' : 'object',
+      groupLength: Array.isArray(antibodiesGroup) ? antibodiesGroup.length : Object.keys(antibodiesGroup).length,
+      groupKeys: Array.isArray(antibodiesGroup) ? 'array-indices' : Object.keys(antibodiesGroup),
+      firstItem: Array.isArray(antibodiesGroup) ? antibodiesGroup[0] : Object.values(antibodiesGroup)[0]
+    })
+    
+    // Handle both array and object formats (state management may return either)
+    let antibodies: any[] = []
+    if (Array.isArray(antibodiesGroup)) {
+      antibodies = antibodiesGroup
+      logger.info('Using array format', { count: antibodies.length })
+    } else {
+      antibodies = Object.values(antibodiesGroup)
+      logger.info('Using object format', { count: antibodies.length })
+    }
+    
+    const filteredAntibodies = antibodies.filter(a => a && a.antibodyId)
+    logger.info('Filtered antibodies', {
+      originalCount: antibodies.length,
+      filteredCount: filteredAntibodies.length,
+      antibodyIds: filteredAntibodies.map(a => a.antibodyId)
+    })
+    
+    return filteredAntibodies
   } catch (error) {
     logger.error('Failed to get antibodies from state', {
-      error: error instanceof Error ? error.message : 'Unknown error'
+      error: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined
     })
     return []
   }

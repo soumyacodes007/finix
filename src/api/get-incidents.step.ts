@@ -12,6 +12,7 @@ export const config: ApiRouteConfig = {
   method: 'GET',
   path: '/incidents',
   description: 'Retrieve incident history with filtering, pagination, and statistics',
+  flows: ['incident-management'],
   emits: [],
 
   responseSchema: {
@@ -57,8 +58,9 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ query, logger, state }: any) => {
+export const handler = async (req: any, { logger, state }: any) => {
   // Parse and validate query parameters manually since querySchema isn't supported
+  const query = req.query || {}
   const validatedQuery = {
     status: query.status ? (Array.isArray(query.status) ? query.status : [query.status]) : undefined,
     errorType: query.errorType ? (Array.isArray(query.errorType) ? query.errorType : [query.errorType]) : undefined,

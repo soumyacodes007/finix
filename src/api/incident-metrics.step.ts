@@ -98,8 +98,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ query, logger, state }: any) => {
-  const { timeframe, groupBy, workflowType, tenantId, includeComparison, includeProjections } = query
+export const handler = async (req: any, { logger, state }: any) => {
+  const { timeframe, groupBy, workflowType, tenantId, includeComparison, includeProjections } = req.query || {}
 
   logger.info('Incident metrics requested', {
     timeframe,

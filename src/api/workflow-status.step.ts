@@ -67,9 +67,9 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ params, query, logger, state }: any) => {
-  const { workflowId } = params
-  const { includeHistory, includeSnapshots, includeMetrics } = query
+export const handler = async (req: any, { logger, state }: any) => {
+  const { workflowId } = req.pathParams || req.params || {}
+  const { includeHistory, includeSnapshots, includeMetrics } = req.query || {}
 
   logger.info('Workflow status requested', {
     workflowId,

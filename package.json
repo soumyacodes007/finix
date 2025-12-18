@@ -7,7 +7,12 @@
     "dev": "motia dev",
     "start": "motia start",
     "generate-types": "motia generate-types",
+    "prebuild": "npm run compile-deps",
     "build": "motia build",
+    "compile-deps": "npm run compile-services && npm run compile-utils && npm run compile-types",
+    "compile-services": "npx tsc src/services/**/*.ts --outDir .motia/compiled --module esnext --target es2022 --moduleResolution bundler --allowImportingTsExtensions false --skipLibCheck true --declaration false",
+    "compile-utils": "npx tsc src/utils/**/*.ts --outDir .motia/compiled --module esnext --target es2022 --moduleResolution bundler --allowImportingTsExtensions false --skipLibCheck true --declaration false",
+    "compile-types": "npx tsc src/types/**/*.ts --outDir .motia/compiled --module esnext --target es2022 --moduleResolution bundler --allowImportingTsExtensions false --skipLibCheck true --declaration false",
     "test": "jest",
     "test:strategy": "jest src/test/run-strategy-generation-tests.ts",
     "clean": "rm -rf dist node_modules python_modules .motia .mermaid"

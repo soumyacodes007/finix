@@ -61,8 +61,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ body, logger, state }: any) => {
-  const { filters = {}, pagination = { offset: 0, limit: 100 } } = body
+export const handler = async (req: any, { logger, state }: any) => {
+  const { filters = {}, pagination = { offset: 0, limit: 100 } } = req.body
 
   logger.info('Audit search requested', {
     filters,

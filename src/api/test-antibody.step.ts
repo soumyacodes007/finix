@@ -12,6 +12,7 @@ export const config: ApiRouteConfig = {
   method: 'POST',
   path: '/antibodies/:antibodyId/test',
   description: 'Test an antibody against simulated incidents or historical data',
+  flows: ['incident-management', 'testing'],
   emits: ['antibody-tested'],
   bodySchema: z.object({
     testType: z.enum(['simulation', 'historical_replay', 'synthetic_incident']),
@@ -89,12 +90,12 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ params, body, logger, state, emit }: any) => {
-  const { antibodyId } = params
+export const handler = async (req: any, { logger, state, emit }: any) => {
+  const { antibodyId } = req.pathParams || req.params || {}
   const { 
     testType, testConfiguration, testEnvironment, runMultipleIterations, 
     iterationCount, testedBy, metadata 
-  } = body
+  } = req.body
 
   logger.info('Antibody test requested', {
     antibodyId,

@@ -12,6 +12,7 @@ export const config: ApiRouteConfig = {
   method: 'POST',
   path: '/incidents/:incidentId/resolve',
   description: 'Manually resolve an incident with custom resolution strategy',
+  flows: ['incident-management'],
   emits: ['incident-resolved-manually'],
   bodySchema: z.object({
     resolutionMethod: z.enum(['manual_fix', 'configuration_change', 'budget_increase', 'workflow_restart', 'escalate_further']),
@@ -59,9 +60,9 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ params, body, logger, state, emit }: any) => {
-  const { incidentId } = params
-  const { resolutionMethod, resolution, createAntibody, antibodyDetails, resolvedBy, metadata } = body
+export const handler = async (req: any, { logger, state, emit }: any) => {
+  const { incidentId } = req.pathParams || req.params || {}
+  const { resolutionMethod, resolution, createAntibody, antibodyDetails, resolvedBy, metadata } = req.body
 
   logger.info('Manual incident resolution requested', {
     incidentId,

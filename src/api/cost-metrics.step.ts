@@ -61,7 +61,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ query, logger, state }: any) => {
+export const handler = async (req: any, { logger, state }: any) => {
+  const query = req.query || {}
   logger.info('Cost metrics API request', {
     period: query.period,
     format: query.format,

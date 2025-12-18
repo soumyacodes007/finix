@@ -7,6 +7,7 @@ import type { RepairStrategy } from '../types/repair-strategy.js'
 export const config: EventConfig = {
   name: 'StrategyGenerator',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['bulk-pause-completed'],
   emits: ['strategies-generated', 'escalate-to-human'],
   description: 'Generates repair strategies using LLM analysis for incident resolution',

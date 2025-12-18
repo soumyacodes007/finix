@@ -4,6 +4,7 @@ import { z } from 'zod'
 export const config: EventConfig = {
   name: 'ResumeOrchestrator',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['patch-deployed', 'antibody-applied'],
   emits: ['bulk-resume-completed'],
   description: 'Resumes paused workflows from snapshots after incident resolution',

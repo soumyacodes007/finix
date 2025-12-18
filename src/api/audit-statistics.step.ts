@@ -44,8 +44,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ query, logger, state }: any) => {
-  const { startDate, endDate } = query
+export const handler = async (req: any, { logger, state }: any) => {
+  const { startDate, endDate } = req.query || {}
 
   logger.info('Audit statistics requested', { startDate, endDate })
 

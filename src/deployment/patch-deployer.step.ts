@@ -4,6 +4,7 @@ import { z } from 'zod'
 export const config: EventConfig = {
   name: 'PatchDeployer',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['winner-selected'],
   emits: ['patch-deployed', 'escalate-to-human'],
   description: 'Deploys winning repair strategy patches to production step configurations',

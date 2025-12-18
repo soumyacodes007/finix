@@ -26,8 +26,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ query, logger, streamPublisher }: any) => {
-  const { incidentId, phase, streamType } = query
+export const handler = async (req: any, { logger, streamPublisher }: any) => {
+  const { incidentId, phase, streamType } = req.query || {}
 
   logger.info('Incident stream requested', {
     incidentId,

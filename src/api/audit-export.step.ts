@@ -52,8 +52,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ body, logger, state }: any) => {
-  const { filters = {}, format = 'json' } = body
+export const handler = async (req: any, { logger, state }: any) => {
+  const { filters = {}, format = 'json' } = req.body
 
   logger.info('Audit export requested', {
     filters,

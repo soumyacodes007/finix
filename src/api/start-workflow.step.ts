@@ -12,6 +12,7 @@ export const config: ApiRouteConfig = {
   method: 'POST',
   path: '/workflows/start',
   description: 'Launch a new AI workflow with specified configuration',
+  flows: ['incident-management', 'budget-management'],
   emits: ['workflow-started'],
   bodySchema: z.object({
     workflowType: z.string().min(1).max(100),
@@ -57,8 +58,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ body, logger, state, emit }: any) => {
-  const { workflowType, tenantId, configuration, initialData, priority, tags, metadata } = body
+export const handler = async (req: any, { logger, state, emit }: any) => {
+  const { workflowType, tenantId, configuration, initialData, priority, tags, metadata } = req.body
 
   logger.info('Workflow start requested', {
     workflowType,

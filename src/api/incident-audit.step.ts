@@ -42,8 +42,8 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ params, logger, state }: any) => {
-  const { incidentId } = params
+export const handler = async (req: any, { logger, state }: any) => {
+  const { incidentId } = req.pathParams || req.params || {}
 
   logger.info('Incident audit history requested', { incidentId })
 

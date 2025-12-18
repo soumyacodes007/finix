@@ -6,6 +6,7 @@ import { IncidentStreamPublisher } from '../services/streaming/stream-publisher.
 export const config: EventConfig = {
   name: 'AntibodyApplicator',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['bulk-pause-completed'],
   emits: ['antibody-applied', 'strategies-generated'],
   description: 'Checks for matching antibodies and applies them directly, or falls back to strategy generation',

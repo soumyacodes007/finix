@@ -6,6 +6,7 @@ import type { IncidentDetectionInput } from '../types/incident.js'
 export const config: EventConfig = {
   name: 'PauseOrchestrator',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['incident-detected'],
   emits: ['bulk-pause-completed'],
   description: 'Pauses all workflows matching an incident signature with state preservation',

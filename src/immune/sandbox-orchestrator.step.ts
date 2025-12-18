@@ -8,6 +8,7 @@ import type { SandboxResult, SandboxStatus } from '../types/strategy.js'
 export const config: EventConfig = {
   name: 'SandboxOrchestrator',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['strategies-generated'],
   emits: ['winner-selected', 'escalate-to-human'],
   description: 'Orchestrates parallel testing of repair strategies in isolated sandbox environments',

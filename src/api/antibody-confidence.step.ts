@@ -48,9 +48,9 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ params, body, logger, state, emit }: any) => {
-  const { antibodyId } = params
-  const { confidenceScore, reason, adjustmentType, supportingData, updatedBy, metadata } = body
+export const handler = async (req: any, { logger, state, emit }: any) => {
+  const { antibodyId } = req.pathParams || req.params || {}
+  const { confidenceScore, reason, adjustmentType, supportingData, updatedBy, metadata } = req.body
 
   logger.info('Antibody confidence adjustment requested', {
     antibodyId,

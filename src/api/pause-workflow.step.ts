@@ -36,9 +36,9 @@ export const config: ApiRouteConfig = {
   }
 }
 
-export const handler = async ({ params, body, logger, state, emit }: any) => {
-  const { workflowId } = params
-  const { reason, preserveState, pauseType, metadata } = body
+export const handler = async (req: any, { logger, state, emit }: any) => {
+  const { workflowId } = req.pathParams || req.params || {}
+  const { reason, preserveState, pauseType, metadata } = req.body
 
   logger.info('Workflow pause requested', {
     workflowId,

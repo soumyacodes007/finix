@@ -5,6 +5,7 @@ import { AntibodyManager } from '../services/antibody/antibody-manager.js'
 export const config: EventConfig = {
   name: 'AntibodyLearner',
   type: 'event',
+  flows: ['incident-management'],
   subscribes: ['bulk-resume-completed'],
   emits: ['antibody-learned'],
   description: 'Creates antibodies from successful incident resolutions for future instant healing',

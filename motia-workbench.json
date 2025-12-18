@@ -1,5 +1,31 @@
 [
   {
+    "id": "budget-management",
+    "config": {
+      "src\\api\\budget-validate.step.ts": {
+        "x": 1,
+        "y": -7
+      },
+      "src\\api\\budget-initialize.step.ts": {
+        "x": 4,
+        "y": 263
+      }
+    }
+  },
+  {
+    "id": "testing",
+    "config": {
+      "src\\api\\trigger-incident-detection.step.ts": {
+        "x": 0,
+        "y": 0
+      },
+      "src\\api\\simulate-failure.step.ts": {
+        "x": 0,
+        "y": 223
+      }
+    }
+  },
+  {
     "id": "basic-tutorial",
     "config": {
       "src\\petstore\\state-audit-cron.step.ts": {
@@ -7,8 +33,8 @@
         "y": -200
       },
       "src\\petstore\\process-food-order.step.ts": {
-        "x": 465,
-        "y": 493
+        "x": 329,
+        "y": 317
       },
       "src\\petstore\\notification.step.ts": {
         "x": 729,
@@ -23,30 +49,65 @@
   {
     "id": "incident-management",
     "config": {
-      "src\\cron\\incident-monitor.step.ts": {
+      "src\\repair\\strategy-generator.step.ts": {
+        "x": 761,
+        "y": 9
+      },
+      "src\\orchestration\\resume-orchestrator.step.ts": {
+        "x": 1804,
+        "y": 268
+      },
+      "src\\orchestration\\pause-orchestrator.step.ts": {
+        "x": 350,
+        "y": 181
+      },
+      "src\\immune\\sandbox-orchestrator.step.ts": {
+        "x": 996,
+        "y": 224
+      },
+      "src\\immune\\antibody-learner.step.ts": {
+        "x": 2218,
+        "y": 209
+      },
+      "src\\immune\\antibody-applicator.step.ts": {
+        "x": 770,
+        "y": 434
+      },
+      "src\\events\\budget-enforce.step.ts": {
         "x": 0,
         "y": 0
       },
+      "src\\deployment\\patch-deployer.step.ts": {
+        "x": 1379,
+        "y": 37
+      },
+      "src\\cron\\incident-monitor.step.ts": {
+        "x": -111,
+        "y": 18
+      },
       "src\\api\\trigger-incident-detection.step.ts": {
+        "x": -118,
+        "y": 305
+      },
+      "src\\api\\test-antibody.step.ts": {
         "x": 0,
-        "y": 219
+        "y": 0
+      },
+      "src\\api\\start-workflow.step.ts": {
+        "x": 0,
+        "y": 0
+      },
+      "src\\api\\resolve-incident.step.ts": {
+        "x": 118,
+        "y": 1346
       },
       "src\\api\\get-incidents.step.ts": {
         "x": 0,
-        "y": 442
-      }
-    }
-  },
-  {
-    "id": "budget-management",
-    "config": {
-      "src\\api\\budget-validate.step.ts": {
-        "x": 1,
-        "y": -7
+        "y": 0
       },
-      "src\\api\\budget-initialize.step.ts": {
-        "x": 4,
-        "y": 263
+      "src\\api\\get-antibodies.step.ts": {
+        "x": 0,
+        "y": 0
       }
     }
   }
