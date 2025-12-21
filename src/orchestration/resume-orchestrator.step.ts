@@ -1,5 +1,5 @@
 import type { EventConfig } from 'motia'
-import { z } from 'zod'
+import { MultiTopicEventInputSchema } from '../types/shared-schemas.js'
 
 export const config: EventConfig = {
   name: 'ResumeOrchestrator',
@@ -8,16 +8,10 @@ export const config: EventConfig = {
   subscribes: ['patch-deployed', 'antibody-applied'],
   emits: ['bulk-resume-completed'],
   description: 'Resumes paused workflows from snapshots after incident resolution',
-  input: z.object({
-    incidentId: z.string(),
-    affectedWorkflowIds: z.array(z.string()),
-    signature: z.string().optional(),
-    resolutionMethod: z.enum(['patch-deployed', 'antibody-applied']).optional(),
-    patchDetails: z.string().optional()
-  })
+  input: MultiTopicEventInputSchema
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
+export const handler = async (data: any, { emit, logger, state }: any) => {
   const { incidentId, affectedWorkflowIds, signature, resolutionMethod, patchDetails } = data
 
   logger.info('Bulk resume operation started', {
@@ -44,32 +38,32 @@ export const handler = async ({ data, emit, logger, state }: any) => {
 
         // Step 2: Restore from snapshot (Requirement 3.4)
         const restoredState = await restoreWorkflowFromSnapshot(
-          workflowId, 
-          pauseMetadata.snapshotId, 
-          state, 
+          workflowId,
+          pauseMetadata.snapshotId,
+          state,
           logger
         )
-        
+
         // Step 3: Apply any patches if this is a patch-deployed resolution
         if (resolutionMethod === 'patch-deployed' && patchDetails) {
           await applyPatchToWorkflow(workflowId, patchDetails, state, logger)
         }
-        
+
         // Step 4: Resume workflow execution from checkpoint (Requirement 3.4)
         await resumeWorkflowExecution(workflowId, restoredState, state, logger)
-        
+
         // Step 5: Clean up pause metadata
         await state.delete('paused-workflows', workflowId)
-        
+
         resumeResults.push({
           workflowId,
           status: 'success',
           snapshotId: pauseMetadata.snapshotId,
           resumedAt: new Date().toISOString()
         })
-        
+
         successfulResumes++
-        
+
         logger.info('Workflow resumed successfully', {
           workflowId,
           incidentId,
@@ -78,21 +72,21 @@ export const handler = async ({ data, emit, logger, state }: any) => {
 
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        
+
         logger.error('Failed to resume workflow', {
           workflowId,
           incidentId,
           error: errorMessage,
           stack: error instanceof Error ? error.stack : undefined
         })
-        
+
         resumeResults.push({
           workflowId,
           status: 'failed',
           error: errorMessage,
           attemptedAt: new Date().toISOString()
         })
-        
+
         failedResumes++
       }
     }
@@ -246,7 +240,7 @@ async function applyPatchToWorkflow(
 
     // In a real implementation, this would apply the repair patch
     // to the workflow configuration or step definitions
-    
+
     // Store patch application metadata
     const patchMetadata = {
       workflowId,
@@ -281,7 +275,7 @@ async function resumeWorkflowExecution(
   try {
     // In a real implementation, this would send a resume signal to the workflow engine
     // to continue execution from the restored checkpoint
-    
+
     // Update workflow status to RUNNING
     await state.set('workflow-status', workflowId, {
       workflowId,

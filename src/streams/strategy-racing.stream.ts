@@ -22,12 +22,12 @@ export const config: StreamConfig = {
       errorMessage: z.string().optional()
     }).optional(),
     strategyDetails: z.object({
-      type: z.enum(['MODEL_SWAP', 'TIMEOUT', 'RETRY', 'FALLBACK', 'PARAMETER']),
+      type: z.enum(['MODEL_SWAP', 'TIMEOUT_ADJUSTMENT', 'RETRY_LOGIC', 'FALLBACK_IMPLEMENTATION', 'PARAMETER_TUNING']),
       description: z.string(),
       isWinner: z.boolean().optional()
     }).optional()
   }),
-  baseConfig: { 
+  baseConfig: {
     storageType: 'default'
   }
 }

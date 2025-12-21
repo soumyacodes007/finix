@@ -8,7 +8,7 @@ export const config: EventConfig = {
   name: 'StrategyGenerator',
   type: 'event',
   flows: ['incident-management'],
-  subscribes: ['bulk-pause-completed'],
+  subscribes: ['strategy-generation-requested'],
   emits: ['strategies-generated', 'escalate-to-human'],
   description: 'Generates repair strategies using LLM analysis for incident resolution',
   input: z.object({
@@ -19,18 +19,29 @@ export const config: EventConfig = {
     failedPauses: z.number(),
     errorType: z.string(),
     errorDetails: z.string(),
-    completedAt: z.string()
+    completedAt: z.string(),
+    requestedAt: z.string().optional(),
+    fallbackReason: z.string().optional()
   })
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
-  const { incidentId, signature, errorType, errorDetails } = data as BulkPauseCompletedEvent
+export const handler = async (data: any, { emit, logger, state }: any) => {
+  const { incidentId, signature, errorType, errorDetails, fallbackReason } = data
 
-  logger.info('Strategy generation started', {
-    incidentId,
-    signature,
-    errorType
-  })
+  if (fallbackReason) {
+    logger.info('Strategy generation started (Fallback)', {
+      incidentId,
+      signature,
+      errorType,
+      fallbackReason
+    })
+  } else {
+    logger.info('Strategy generation started', {
+      incidentId,
+      signature,
+      errorType
+    })
+  }
 
   const startTime = Date.now()
 
@@ -135,7 +146,7 @@ export const handler = async ({ data, emit, logger, state }: any) => {
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-    
+
     logger.error('Strategy generation failed', {
       incidentId,
       error: errorMessage,
@@ -190,11 +201,11 @@ async function getAffectedStepCode(
   try {
     // In a real implementation, this would retrieve the actual step code
     // from the workflow definition or step registry
-    
+
     // For now, we'll return a placeholder or try to get it from stored metadata
     const stepCodeKey = `step-code-${incident.affectedWorkflowType}`
     const stepCode = await state.get('step-definitions', stepCodeKey)
-    
+
     if (stepCode) {
       logger.info('Retrieved affected step code', {
         incidentId: incident.incidentId,

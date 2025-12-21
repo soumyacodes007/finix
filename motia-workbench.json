@@ -1,18 +1,5 @@
 [
   {
-    "id": "budget-management",
-    "config": {
-      "src\\api\\budget-validate.step.ts": {
-        "x": 1,
-        "y": -7
-      },
-      "src\\api\\budget-initialize.step.ts": {
-        "x": 4,
-        "y": 263
-      }
-    }
-  },
-  {
     "id": "testing",
     "config": {
       "src\\api\\trigger-incident-detection.step.ts": {
@@ -47,67 +34,80 @@
     }
   },
   {
-    "id": "incident-management",
+    "id": "budget-management",
     "config": {
-      "src\\repair\\strategy-generator.step.ts": {
-        "x": 761,
-        "y": 9
-      },
-      "src\\orchestration\\resume-orchestrator.step.ts": {
-        "x": 1804,
-        "y": 268
-      },
-      "src\\orchestration\\pause-orchestrator.step.ts": {
-        "x": 350,
-        "y": 181
-      },
-      "src\\immune\\sandbox-orchestrator.step.ts": {
-        "x": 996,
-        "y": 224
-      },
-      "src\\immune\\antibody-learner.step.ts": {
-        "x": 2218,
-        "y": 209
-      },
-      "src\\immune\\antibody-applicator.step.ts": {
-        "x": 770,
-        "y": 434
-      },
-      "src\\events\\budget-enforce.step.ts": {
-        "x": 0,
-        "y": 0
-      },
-      "src\\deployment\\patch-deployer.step.ts": {
-        "x": 1379,
-        "y": 37
-      },
-      "src\\cron\\incident-monitor.step.ts": {
-        "x": -111,
-        "y": 18
-      },
-      "src\\api\\trigger-incident-detection.step.ts": {
-        "x": -118,
-        "y": 305
-      },
-      "src\\api\\test-antibody.step.ts": {
-        "x": 0,
-        "y": 0
-      },
       "src\\api\\start-workflow.step.ts": {
         "x": 0,
         "y": 0
       },
+      "src\\api\\budget-validate.step.ts": {
+        "x": 1,
+        "y": -7
+      },
+      "src\\api\\budget-initialize.step.ts": {
+        "x": 4,
+        "y": 263
+      }
+    }
+  },
+  {
+    "id": "incident-management",
+    "config": {
+      "src\\repair\\strategy-generator.step.ts": {
+        "x": 1050,
+        "y": 447
+      },
+      "src\\orchestration\\pause-orchestrator.step.ts": {
+        "x": 350,
+        "y": 408
+      },
+      "src\\immune\\sandbox-orchestrator.step.ts": {
+        "x": 1451,
+        "y": 196
+      },
+      "src\\immune\\antibody-applicator.step.ts": {
+        "x": 702,
+        "y": 169
+      },
+      "src\\events\\budget-enforce.step.ts": {
+        "x": 0,
+        "y": 155
+      },
+      "src\\deployment\\patch-deployer.step.ts": {
+        "x": 1812,
+        "y": 443
+      },
+      "src\\cron\\incident-monitor.step.ts": {
+        "x": -585,
+        "y": 72
+      },
+      "src\\api\\trigger-incident-detection.step.ts": {
+        "x": -493,
+        "y": 444
+      },
+      "src\\api\\test-antibody.step.ts": {
+        "x": 508,
+        "y": 1039
+      },
+      "src\\api\\start-workflow.step.ts": {
+        "x": -30,
+        "y": 1284
+      },
       "src\\api\\resolve-incident.step.ts": {
-        "x": 118,
-        "y": 1346
+        "x": 384,
+        "y": 2069
       },
       "src\\api\\get-incidents.step.ts": {
         "x": 0,
-        "y": 0
+        "y": 1286
       },
       "src\\api\\get-antibodies.step.ts": {
         "x": 0,
-        "y": 0
+        "y": 1509
+      },
+      "src\\api\\demo-scenario.step.ts": {
+        "x": 0,
+        "y": 1732
       }
     }
   }

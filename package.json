@@ -15,6 +15,7 @@
     "compile-types": "npx tsc src/types/**/*.ts --outDir .motia/compiled --module esnext --target es2022 --moduleResolution bundler --allowImportingTsExtensions false --skipLibCheck true --declaration false",
     "test": "jest",
     "test:strategy": "jest src/test/run-strategy-generation-tests.ts",
+    "demo": "npx tsx src/utils/trigger-demo.ts",
     "clean": "rm -rf dist node_modules python_modules .motia .mermaid"
   },
   "keywords": [

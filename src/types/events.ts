@@ -11,6 +11,7 @@ export const EventTypeSchema = z.enum([
   'PATCH_DEPLOYED',
   'ANTIBODY_APPLIED',
   'BULK_RESUME_COMPLETED',
+  'STRATEGY_GENERATION_REQUESTED',
   'ESCALATE_TO_HUMAN'
 ])
 
@@ -121,6 +122,52 @@ export const WinnerSelectedEventSchema = z.object({
 })
 
 export type WinnerSelectedEvent = z.infer<typeof WinnerSelectedEventSchema>
+
+// Antibody applied event
+export const AntibodyAppliedEventSchema = z.object({
+  incidentId: z.string(),
+  signature: z.string(),
+  antibodyId: z.string(),
+  affectedWorkflowIds: z.array(z.string()),
+  applicationDurationMs: z.number(),
+  appliedAt: z.string(),
+  totalCostSaved: z.number().optional(),
+  antibodyDetails: z.object({
+    confidenceScore: z.number(),
+    timesApplied: z.number(),
+    successRate: z.number(),
+    strategyCode: z.string(),
+    avgRecoveryTimeMs: z.number()
+  }).optional()
+})
+
+export type AntibodyAppliedEvent = z.infer<typeof AntibodyAppliedEventSchema>
+
+// Patch deployed event
+export const PatchDeployedEventSchema = z.object({
+  incidentId: z.string(),
+  signature: z.string(),
+  strategyId: z.string(),
+  patchId: z.string(),
+  affectedWorkflowIds: z.array(z.string()),
+  deploymentDurationMs: z.number(),
+  deployedAt: z.string(),
+  patchDetails: z.object({
+    type: z.string(),
+    configuration: z.any(),
+    source: z.string()
+  })
+})
+
+export type PatchDeployedEvent = z.infer<typeof PatchDeployedEventSchema>
+
+// Strategy generation requested event
+export const StrategyGenerationRequestedEventSchema = BulkPauseCompletedEventSchema.extend({
+  requestedAt: z.string(),
+  fallbackReason: z.string().optional()
+})
+
+export type StrategyGenerationRequestedEvent = z.infer<typeof StrategyGenerationRequestedEventSchema>
 
 // Generic event wrapper
 export const SystemEventSchema = z.object({

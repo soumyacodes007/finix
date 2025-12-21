@@ -1,6 +1,6 @@
 import type { EventConfig } from 'motia'
-import { z } from 'zod'
 import { CostTracker } from './cost-tracker.js'
+import { MultiTopicEventInputSchema } from '../../types/shared-schemas.js'
 
 export const config: EventConfig = {
   name: 'CostIntegration',
@@ -8,49 +8,10 @@ export const config: EventConfig = {
   subscribes: ['bulk-resume-completed', 'budget-exceeded', 'antibody-applied', 'patch-deployed'],
   emits: ['cost-metrics-updated'],
   description: 'Integrates cost tracking across all incident resolution and budget enforcement events',
-  input: z.object({
-    eventType: z.enum(['bulk-resume-completed', 'budget-exceeded', 'antibody-applied', 'patch-deployed']),
-    // Common fields
-    incidentId: z.string().optional(),
-    signature: z.string().optional(),
-    
-    // Bulk resume completed fields
-    totalWorkflows: z.number().optional(),
-    successfulResumes: z.number().optional(),
-    failedResumes: z.number().optional(),
-    resolutionMethod: z.enum(['patch-deployed', 'antibody-applied']).optional(),
-    completedAt: z.string().optional(),
-    
-    // Budget exceeded fields
-    workflowId: z.string().optional(),
-    preventedCost: z.number().optional(),
-    budgetType: z.enum(['workflow', 'workflow-type', 'tenant']).optional(),
-    estimatedCost: z.number().optional(),
-    remainingBudget: z.number().optional(),
-    modelType: z.string().optional(),
-    stepName: z.string().optional(),
-    workflowType: z.string().optional(),
-    
-    // Antibody applied fields
-    antibodyId: z.string().optional(),
-    affectedWorkflowIds: z.array(z.string()).optional(),
-    applicationDurationMs: z.number().optional(),
-    appliedAt: z.string().optional(),
-    
-    // Patch deployed fields
-    strategyId: z.string().optional(),
-    patchId: z.string().optional(),
-    deploymentDurationMs: z.number().optional(),
-    deployedAt: z.string().optional(),
-    patchDetails: z.object({
-      type: z.string(),
-      configuration: z.any(),
-      source: z.string()
-    }).optional()
-  })
+  input: MultiTopicEventInputSchema
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
+export const handler = async (data: any, { emit, logger, state }: any) => {
   const costTracker = new CostTracker(state, logger)
 
   logger.info('Cost integration processing event', {
@@ -63,19 +24,19 @@ export const handler = async ({ data, emit, logger, state }: any) => {
       case 'bulk-resume-completed':
         await handleBulkResumeCompleted(data, costTracker, state, logger)
         break
-        
+
       case 'budget-exceeded':
         await handleBudgetExceeded(data, costTracker, logger)
         break
-        
+
       case 'antibody-applied':
         await handleAntibodyApplied(data, costTracker, state, logger)
         break
-        
+
       case 'patch-deployed':
         await handlePatchDeployed(data, costTracker, state, logger)
         break
-        
+
       default:
         // Try to infer event type from data structure
         await handleInferredEvent(data, costTracker, state, logger)

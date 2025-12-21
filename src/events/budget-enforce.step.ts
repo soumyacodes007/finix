@@ -1,5 +1,5 @@
 import type { EventConfig, Handlers } from 'motia'
-import { BudgetExceededEventSchema } from '../types/budget.js'
+import { z } from 'zod'
 import { WorkflowSnapshotSchema } from '../types/workflow.js'
 
 export const config: EventConfig = {
@@ -9,7 +9,13 @@ export const config: EventConfig = {
   subscribes: ['budget-exceeded'],
   emits: ['workflow-paused'],
   flows: ['budget-management', 'incident-management'],
-  input: BudgetExceededEventSchema
+  input: z.object({
+    workflowId: z.string(),
+    preventedCost: z.number(),
+    budgetType: z.enum(['workflow', 'workflow-type', 'tenant']),
+    estimatedCost: z.number(),
+    remainingBudget: z.number()
+  })
 }
 
 export const handler = async (input: any, { emit, logger, state }: any) => {
@@ -57,9 +63,9 @@ export const handler = async (input: any, { emit, logger, state }: any) => {
         preventedCost: (budgetTracker.preventedCost || 0) + preventedCost,
         lastUpdated: new Date().toISOString()
       }
-      
+
       await state.set('budget-trackers', workflowId, updatedTracker)
-      
+
       logger.info('Budget tracker updated with prevented cost', {
         workflowId,
         totalPreventedCost: updatedTracker.preventedCost

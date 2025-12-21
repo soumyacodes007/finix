@@ -8,7 +8,7 @@ export const config: EventConfig = {
   type: 'event',
   flows: ['incident-management'],
   subscribes: ['bulk-pause-completed'],
-  emits: ['antibody-applied', 'strategies-generated'],
+  emits: ['antibody-applied', 'strategy-generation-requested'],
   description: 'Checks for matching antibodies and applies them directly, or falls back to strategy generation',
   input: z.object({
     incidentId: z.string(),
@@ -28,7 +28,7 @@ export const config: EventConfig = {
   })
 }
 
-export const handler = async ({ data, emit, logger, state, streamPublisher }: any) => {
+export const handler = async (data: any, { emit, logger, state, streamPublisher }: any) => {
   const { incidentId, signature, errorType, errorDetails } = data
 
   logger.info('Antibody application check started', {
@@ -64,14 +64,10 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
       // No antibody found, emit event to trigger strategy generation
       await emit({
-        topic: 'strategies-generated',
+        topic: 'strategy-generation-requested',
         data: {
-          incidentId,
-          signature,
-          strategies: [], // Empty - will be populated by strategy generator
-          generationMethod: 'fallback_to_generation',
-          totalStrategies: 0,
-          generatedAt: new Date().toISOString(),
+          ...data,
+          requestedAt: new Date().toISOString(),
           fallbackReason: 'No matching antibody found'
         }
       })
@@ -93,14 +89,10 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
       // Antibody confidence too low, fall back to strategy generation
       await emit({
-        topic: 'strategies-generated',
+        topic: 'strategy-generation-requested',
         data: {
-          incidentId,
-          signature,
-          strategies: [], // Empty - will be populated by strategy generator
-          generationMethod: 'fallback_to_generation',
-          totalStrategies: 0,
-          generatedAt: new Date().toISOString(),
+          ...data,
+          requestedAt: new Date().toISOString(),
           fallbackReason: `Antibody confidence ${antibody.confidenceScore} below threshold ${antibodyMatch.confidenceThreshold}`
         }
       })
@@ -217,7 +209,7 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown antibody application error'
     const applicationDuration = Date.now() - applicationStartTime
-    
+
     logger.error('Antibody application failed', {
       incidentId,
       signature,
@@ -238,14 +230,10 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
     // Fall back to strategy generation on antibody application failure
     await emit({
-      topic: 'strategies-generated',
+      topic: 'strategy-generation-requested',
       data: {
-        incidentId,
-        signature,
-        strategies: [], // Empty - will be populated by strategy generator
-        generationMethod: 'fallback_to_generation',
-        totalStrategies: 0,
-        generatedAt: new Date().toISOString(),
+        ...data,
+        requestedAt: new Date().toISOString(),
         fallbackReason: `Antibody application failed: ${errorMessage}`
       }
     })
@@ -271,7 +259,7 @@ async function applyAntibodyToProduction(
 ): Promise<{ success: boolean; error?: string; applicationId?: string }> {
   try {
     const applicationId = `antibody-app-${incident.incidentId}-${Date.now()}`
-    
+
     logger.info('Applying antibody to production configuration', {
       applicationId,
       antibodyId: antibody.antibodyId,
@@ -280,7 +268,7 @@ async function applyAntibodyToProduction(
 
     // Parse the antibody strategy code
     const strategyData = JSON.parse(antibody.strategyCode)
-    
+
     // Apply the strategy configuration (similar to patch deployment)
     const configResult = await applyAntibodyConfiguration(
       applicationId,
@@ -321,7 +309,7 @@ async function applyAntibodyToProduction(
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown antibody application error'
-    
+
     logger.error('Failed to apply antibody to production', {
       antibodyId: antibody.antibodyId,
       error: errorMessage
@@ -344,7 +332,7 @@ async function applyAntibodyConfiguration(
   try {
     // Determine configuration type from strategy data
     const configurationType = determineConfigurationType(strategyData)
-    
+
     logger.info('Applying antibody configuration', {
       applicationId,
       configurationType,
@@ -357,23 +345,23 @@ async function applyAntibodyConfiguration(
       case 'MODEL_SWAP':
         appliedConfiguration = await applyModelSwapConfiguration(strategyData, incident, state, logger)
         break
-        
+
       case 'TIMEOUT_ADJUSTMENT':
         appliedConfiguration = await applyTimeoutConfiguration(strategyData, incident, state, logger)
         break
-        
+
       case 'RETRY_LOGIC':
         appliedConfiguration = await applyRetryConfiguration(strategyData, incident, state, logger)
         break
-        
+
       case 'FALLBACK_IMPLEMENTATION':
         appliedConfiguration = await applyFallbackConfiguration(strategyData, incident, state, logger)
         break
-        
+
       case 'PARAMETER_TUNING':
         appliedConfiguration = await applyParameterConfiguration(strategyData, incident, state, logger)
         break
-        
+
       default:
         throw new Error(`Unknown configuration type: ${configurationType}`)
     }
@@ -391,7 +379,7 @@ async function applyAntibodyConfiguration(
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown configuration error'
-    
+
     logger.error('Failed to apply antibody configuration', {
       applicationId,
       error: errorMessage
@@ -528,7 +516,7 @@ async function applyParameterConfiguration(strategyData: any, incident: any, sta
 function determineStrategyType(strategyCode: string): 'MODEL_SWAP' | 'TIMEOUT_ADJUSTMENT' | 'RETRY_LOGIC' | 'FALLBACK_IMPLEMENTATION' | 'PARAMETER_TUNING' {
   try {
     const strategyData = JSON.parse(strategyCode)
-    
+
     if (strategyData.model && strategyData.provider) {
       return 'MODEL_SWAP'
     } else if (strategyData.timeout !== undefined) {

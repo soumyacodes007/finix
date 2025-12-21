@@ -35,7 +35,7 @@ export const config: EventConfig = {
   })
 }
 
-export const handler = async ({ data, emit, logger, state, streamPublisher }: any) => {
+export const handler = async (data: any, { emit, logger, state, streamPublisher }: any) => {
   const { incidentId, signature, strategies } = data as StrategiesGeneratedEvent
 
   logger.info('Sandbox racing started', {
@@ -66,7 +66,7 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
     // Create 5 isolated sandbox workflow instances (Requirement 5.1)
     const sandboxPromises = strategies.map(async (strategy, index) => {
       const sandboxId = `sandbox-${incidentId}-${index + 1}`
-      
+
       logger.info('Creating sandbox instance', {
         sandboxId,
         strategyId: strategy.strategyId,
@@ -98,10 +98,10 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
     // Run all sandboxes in parallel with 60-second timeout (Requirement 5.2, 5.5)
     const timeoutMs = 60000 // 60 seconds
     const sandboxResults = await Promise.allSettled(
-      sandboxPromises.map(promise => 
+      sandboxPromises.map(promise =>
         Promise.race([
           promise,
-          new Promise<SandboxResult>((_, reject) => 
+          new Promise<SandboxResult>((_, reject) =>
             setTimeout(() => reject(new Error('Sandbox timeout')), timeoutMs)
           )
         ])
@@ -110,7 +110,7 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
     // Process sandbox results (Requirement 5.3)
     const processedResults: SandboxResult[] = []
-    
+
     for (let i = 0; i < sandboxResults.length; i++) {
       const result = sandboxResults[i]
       const strategy = strategies[i]
@@ -138,9 +138,9 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
           errorMessage: result.reason instanceof Error ? result.reason.message : 'Sandbox timeout',
           completedAt: new Date().toISOString()
         }
-        
+
         processedResults.push(timeoutResult)
-        
+
         logger.warn('Sandbox failed or timed out', {
           sandboxId,
           strategyId: strategy.strategyId,
@@ -174,7 +174,7 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
     // Calculate fitness scores and select winner (Requirement 5.4, 5.5)
     const winner = selectWinningStrategy(processedResults)
     const summary = getSandboxSummary(processedResults)
-    
+
     const racingDuration = Date.now() - startTime
 
     logger.info('Sandbox racing completed', {
@@ -288,7 +288,7 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-    
+
     logger.error('Sandbox racing failed', {
       incidentId,
       error: errorMessage,
@@ -343,7 +343,7 @@ async function runStrategyInSandbox(
   incidentStreamer: IncidentStreamPublisher
 ): Promise<SandboxResult> {
   const startTime = Date.now()
-  
+
   try {
     logger.info('Starting sandbox execution', {
       sandboxId,
@@ -364,19 +364,35 @@ async function runStrategyInSandbox(
       }
     })
 
+    // Add a visual delay to simulate thinking/analysis
+    await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1000))
+
     // Apply repair strategy to sandbox instance (Requirement 5.2)
     const patchResult = await applySandboxPatch(sandboxId, strategy, logger)
-    
+
+    // Update stream with progress
+    await incidentStreamer.publishStrategyRacing({
+      incidentId: strategy.incidentId,
+      strategyId: strategy.strategyId,
+      sandboxId,
+      status: 'running',
+      timestamp: new Date().toISOString(),
+      metrics: {
+        durationMs: Date.now() - startTime,
+        costIncurred: 0.05
+      }
+    })
+
     // Simulate workflow execution with the applied patch
     const executionResult = await executeSandboxWorkflow(sandboxId, strategy, logger)
-    
+
     const durationMs = Date.now() - startTime
     const costIncurred = calculateSandboxCost(strategy, durationMs)
     const status: SandboxStatus = executionResult.success ? 'SUCCESS' : 'FAILED'
-    
+
     // Calculate fitness score (Requirement 5.4)
     const fitnessScore = calculateFitnessScore(status, costIncurred, durationMs)
-    
+
     const result: SandboxResult = {
       sandboxId,
       strategyId: strategy.strategyId,
@@ -418,7 +434,7 @@ async function runStrategyInSandbox(
     const durationMs = Date.now() - startTime
     const costIncurred = calculateSandboxCost(strategy, durationMs)
     const errorMessage = error instanceof Error ? error.message : 'Unknown sandbox error'
-    
+
     logger.error('Sandbox execution failed', {
       sandboxId,
       strategyId: strategy.strategyId,
@@ -452,7 +468,7 @@ async function applySandboxPatch(
     // 1. Create an isolated workflow instance
     // 2. Apply the strategy patch to the workflow configuration
     // 3. Validate the patch was applied correctly
-    
+
     logger.info('Applying strategy patch to sandbox', {
       sandboxId,
       strategyId: strategy.strategyId,
@@ -461,7 +477,7 @@ async function applySandboxPatch(
 
     // Parse and validate the patch code
     const patchData = JSON.parse(strategy.patchCode)
-    
+
     // Simulate patch application based on strategy type
     switch (strategy.type) {
       case 'MODEL_SWAP':
@@ -470,35 +486,35 @@ async function applySandboxPatch(
           throw new Error('Invalid model swap patch: missing model or provider')
         }
         break
-        
+
       case 'TIMEOUT_ADJUSTMENT':
         // Simulate changing timeout settings
         if (!patchData.timeout || patchData.timeout <= 0) {
           throw new Error('Invalid timeout patch: missing or invalid timeout value')
         }
         break
-        
+
       case 'RETRY_LOGIC':
         // Simulate adding retry configuration
         if (!patchData.maxRetries || patchData.maxRetries <= 0) {
           throw new Error('Invalid retry patch: missing or invalid maxRetries')
         }
         break
-        
+
       case 'FALLBACK_IMPLEMENTATION':
         // Simulate adding fallback configuration
         if (!patchData.fallbackModel) {
           throw new Error('Invalid fallback patch: missing fallbackModel')
         }
         break
-        
+
       case 'PARAMETER_TUNING':
         // Simulate parameter adjustments
         if (!patchData.batchSize || patchData.batchSize <= 0) {
           throw new Error('Invalid parameter patch: missing or invalid batchSize')
         }
         break
-        
+
       default:
         throw new Error(`Unknown strategy type: ${strategy.type}`)
     }
@@ -512,7 +528,7 @@ async function applySandboxPatch(
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown patch error'
-    
+
     logger.error('Failed to apply strategy patch', {
       sandboxId,
       strategyId: strategy.strategyId,
@@ -536,7 +552,7 @@ async function executeSandboxWorkflow(
     // 1. Execute the workflow with the patched configuration
     // 2. Monitor for success/failure
     // 3. Capture execution metrics
-    
+
     logger.info('Executing sandbox workflow', {
       sandboxId,
       strategyId: strategy.strategyId
@@ -545,37 +561,37 @@ async function executeSandboxWorkflow(
     // Simulate workflow execution with different success rates based on strategy type
     const successProbability = getStrategySuccessProbability(strategy.type)
     const executionDelay = getStrategyExecutionDelay(strategy.type)
-    
+
     // Simulate execution time
     await new Promise(resolve => setTimeout(resolve, executionDelay))
-    
+
     // Simulate success/failure based on strategy type
     const success = Math.random() < successProbability
-    
+
     if (success) {
       logger.info('Sandbox workflow executed successfully', {
         sandboxId,
         strategyId: strategy.strategyId,
         executionDelay
       })
-      
+
       return { success: true }
     } else {
       const error = `Simulated failure for ${strategy.type} strategy`
-      
+
       logger.warn('Sandbox workflow execution failed', {
         sandboxId,
         strategyId: strategy.strategyId,
         error,
         executionDelay
       })
-      
+
       return { success: false, error }
     }
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown execution error'
-    
+
     logger.error('Sandbox workflow execution error', {
       sandboxId,
       strategyId: strategy.strategyId,
@@ -592,10 +608,10 @@ async function executeSandboxWorkflow(
 function calculateSandboxCost(strategy: any, durationMs: number): number {
   // Base cost for sandbox execution
   const baseCost = 0.10 // $0.10 base cost
-  
+
   // Duration-based cost (per second)
   const durationCost = (durationMs / 1000) * 0.01 // $0.01 per second
-  
+
   // Strategy-specific cost multipliers
   const costMultipliers = {
     'MODEL_SWAP': 1.5, // More expensive due to model loading
@@ -604,9 +620,9 @@ function calculateSandboxCost(strategy: any, durationMs: number): number {
     'FALLBACK_IMPLEMENTATION': 1.3, // More due to fallback complexity
     'PARAMETER_TUNING': 1.1 // Slightly more due to parameter optimization
   }
-  
+
   const multiplier = costMultipliers[strategy.type as keyof typeof costMultipliers] || 1.0
-  
+
   return (baseCost + durationCost) * multiplier
 }
 
@@ -621,7 +637,7 @@ function getStrategySuccessProbability(strategyType: string): number {
     'FALLBACK_IMPLEMENTATION': 0.85, // Very high success rate
     'PARAMETER_TUNING': 0.65 // Moderate success rate
   }
-  
+
   return probabilities[strategyType as keyof typeof probabilities] || 0.5
 }
 
@@ -636,7 +652,7 @@ function getStrategyExecutionDelay(strategyType: string): number {
     'FALLBACK_IMPLEMENTATION': 1500, // 1.5 seconds
     'PARAMETER_TUNING': 800 // 0.8 seconds
   }
-  
+
   return delays[strategyType as keyof typeof delays] || 1000
 }
 

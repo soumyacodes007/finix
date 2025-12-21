@@ -1,6 +1,6 @@
 import type { EventConfig } from 'motia'
-import { z } from 'zod'
 import { AntibodyManager } from '../services/antibody/antibody-manager.js'
+import { BulkResumeCompletedInputSchema } from '../types/shared-schemas.js'
 
 export const config: EventConfig = {
   name: 'AntibodyLearner',
@@ -9,26 +9,10 @@ export const config: EventConfig = {
   subscribes: ['bulk-resume-completed'],
   emits: ['antibody-learned'],
   description: 'Creates antibodies from successful incident resolutions for future instant healing',
-  input: z.object({
-    incidentId: z.string(),
-    signature: z.string().optional(),
-    totalWorkflows: z.number(),
-    successfulResumes: z.number(),
-    failedResumes: z.number(),
-    resumeResults: z.array(z.object({
-      workflowId: z.string(),
-      status: z.enum(['success', 'failed']),
-      snapshotId: z.string().optional(),
-      resumedAt: z.string().optional(),
-      error: z.string().optional(),
-      attemptedAt: z.string().optional()
-    })),
-    resolutionMethod: z.enum(['patch-deployed', 'antibody-applied']).optional(),
-    completedAt: z.string()
-  })
+  input: BulkResumeCompletedInputSchema
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
+export const handler = async (data: any, { emit, logger, state }: any) => {
   const { incidentId, signature, successfulResumes, totalWorkflows, resolutionMethod } = data
   const failedResumes = totalWorkflows - successfulResumes
 
@@ -165,7 +149,7 @@ export const handler = async ({ data, emit, logger, state }: any) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown antibody learning error'
     const learningDuration = Date.now() - learningStartTime
-    
+
     logger.error('Antibody learning failed', {
       incidentId,
       signature,
@@ -211,10 +195,10 @@ async function getDeployedPatchForIncident(
     // In a real implementation, we'd query by incident ID or strategy ID
     // For now, we'll construct the expected patch ID pattern
     const expectedPatchId = `patch-${incident.incidentId}`
-    
+
     // Try to find the deployed patch by searching state
     const deployedPatch = await findDeployedPatchByIncident(incident, state, logger)
-    
+
     if (!deployedPatch) {
       logger.warn('Deployed patch metadata not found', {
         incidentId: incident.incidentId,
@@ -245,11 +229,11 @@ async function findDeployedPatchByIncident(
   try {
     // In a real implementation, this would efficiently query the deployed-patches state group
     // For now, we'll simulate finding the patch by constructing expected data
-    
+
     // Try to get step configuration that was applied
     const configKey = `step-config-${incident.signature}`
     const stepConfig = await state.get('step-configurations', configKey)
-    
+
     if (stepConfig) {
       return {
         strategyId: incident.deployedStrategyId,
@@ -264,7 +248,7 @@ async function findDeployedPatchByIncident(
       incidentId: incident.incidentId,
       configKey
     })
-    
+
     return null
 
   } catch (error) {
@@ -283,18 +267,18 @@ async function findDeployedPatchByIncident(
 function calculateInitialConfidence(successRate: number, recoveryTimeMs: number): number {
   // Base confidence from success rate (0.7 to 0.9 range)
   let confidence = 0.7 + (successRate * 0.2)
-  
+
   // Adjust based on recovery time
   // Faster recovery (< 5 minutes) gets bonus
   // Slower recovery (> 30 minutes) gets penalty
   const recoveryMinutes = recoveryTimeMs / (1000 * 60)
-  
+
   if (recoveryMinutes < 5) {
     confidence += 0.05 // Fast recovery bonus
   } else if (recoveryMinutes > 30) {
     confidence -= 0.05 // Slow recovery penalty
   }
-  
+
   // Ensure confidence stays within reasonable bounds for new antibodies
   return Math.max(0.75, Math.min(0.90, confidence))
 }

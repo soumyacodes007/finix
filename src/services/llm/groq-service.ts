@@ -10,9 +10,13 @@ export class GroqService {
   private client: Groq
   private model: string
 
-  constructor(apiKey?: string, model: string = 'llama-3.1-70b-versatile') {
+  constructor(apiKey?: string, model: string = 'openai/gpt-oss-120b') {
+    const key = apiKey || process.env.GROQ_API_KEY
+    if (!key) {
+      console.warn('⚠️ GROQ_API_KEY is missing. Strategy generation will fail. Please set it in your environment or a .env file.')
+    }
     this.client = new Groq({
-      apiKey: apiKey || process.env.GROQ_API_KEY
+      apiKey: key || 'missing_key'
     })
     this.model = model
   }
@@ -27,13 +31,13 @@ export class GroqService {
     affectedStepCode?: string
   ): Promise<RepairStrategy[]> {
     const prompt = this.buildStrategyGenerationPrompt(errorType, errorDetails, affectedStepCode)
-    
+
     try {
       const completion = await this.client.chat.completions.create({
         messages: [
           {
             role: 'system',
-            content: 'You are an expert AI workflow repair specialist. Generate exactly 5 diverse repair strategies for workflow incidents. Each strategy must be practical, executable, and address the root cause. Return valid JSON only.'
+            content: 'You are an expert SRE and AI workflow repair specialist. Your task is to generate 5 distinct, high-quality repair strategies for a failing AI step. You must provide exactly one strategy for each of the 5 requested categories. Each strategy must include specific configuration values (like timeouts in ms, model names, etc.) that can be applied directly. Return ONLY a JSON object.'
           },
           {
             role: 'user',
@@ -120,7 +124,7 @@ ${affectedStepCode ? `**Affected Step Code:** ${affectedStepCode}` : ''}
 
     const requiredTypes: StrategyType[] = [
       'MODEL_SWAP',
-      'TIMEOUT_ADJUSTMENT', 
+      'TIMEOUT_ADJUSTMENT',
       'RETRY_LOGIC',
       'FALLBACK_IMPLEMENTATION',
       'PARAMETER_TUNING'
@@ -131,7 +135,7 @@ ${affectedStepCode ? `**Affected Step Code:** ${affectedStepCode}` : ''}
 
     for (let i = 0; i < response.strategies.length; i++) {
       const strategy = response.strategies[i]
-      
+
       // Validate required fields
       if (!strategy.type || !strategy.description || !strategy.patchCode) {
         throw new Error(`Strategy ${i + 1} missing required fields`)

@@ -20,9 +20,9 @@ export const config: EventConfig = {
   })
 }
 
-export const handler = async ({ data, emit, logger, state, streamPublisher }: any) => {
+export const handler = async (data: any, { emit, logger, state, streamPublisher }: any) => {
   const { incidentId, signature, affectedWorkflowIds, errorType, errorDetails } = data
-  
+
   const incidentStreamer = new IncidentStreamPublisher(streamPublisher)
 
   logger.info('Bulk pause operation started', {
@@ -56,13 +56,13 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
         // Step 1: Take state snapshot before pausing (Requirement 3.2)
         const workflowState = await captureWorkflowSnapshot(workflowId, state, logger)
-        
+
         // Step 2: Set workflow status to PAUSED (Requirement 3.2)
         await pauseWorkflow(workflowId, state, logger)
-        
+
         // Step 3: Stop step execution immediately (Requirement 3.3)
         await stopWorkflowExecution(workflowId, logger)
-        
+
         // Step 4: Store pause metadata in state management
         const pauseMetadata = {
           workflowId,
@@ -74,17 +74,17 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
           snapshotId: workflowState.snapshotId,
           status: 'PAUSED'
         }
-        
+
         await state.set('paused-workflows', workflowId, pauseMetadata)
-        
+
         pauseResults.push({
           workflowId,
           status: 'success',
           snapshotId: workflowState.snapshotId
         })
-        
+
         successfulPauses++
-        
+
         logger.info('Workflow paused successfully', {
           workflowId,
           incidentId,
@@ -93,20 +93,20 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
 
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        
+
         logger.error('Failed to pause workflow', {
           workflowId,
           incidentId,
           error: errorMessage,
           stack: error instanceof Error ? error.stack : undefined
         })
-        
+
         pauseResults.push({
           workflowId,
           status: 'failed',
           error: errorMessage
         })
-        
+
         failedPauses++
       }
     }
@@ -185,13 +185,13 @@ export const handler = async ({ data, emit, logger, state, streamPublisher }: an
  * Implements Requirement 3.2: Take state snapshots before setting status to PAUSED
  */
 async function captureWorkflowSnapshot(
-  workflowId: string, 
-  state: any, 
+  workflowId: string,
+  state: any,
   logger: any
 ): Promise<{ snapshotId: string; capturedAt: string }> {
   try {
     const snapshotId = `snapshot-${workflowId}-${Date.now()}`
-    
+
     // In a real implementation, this would capture the complete workflow state
     // including current step, variables, execution context, etc.
     const workflowSnapshot = {
@@ -204,19 +204,19 @@ async function captureWorkflowSnapshot(
       executionContext: {}, // Would contain execution state
       stepHistory: [] // Would contain completed steps
     }
-    
+
     await state.set('workflow-snapshots', snapshotId, workflowSnapshot)
-    
+
     logger.info('Workflow snapshot captured', {
       workflowId,
       snapshotId
     })
-    
+
     return {
       snapshotId,
       capturedAt: workflowSnapshot.capturedAt
     }
-    
+
   } catch (error) {
     logger.error('Failed to capture workflow snapshot', {
       workflowId,
@@ -234,18 +234,18 @@ async function pauseWorkflow(workflowId: string, state: any, logger: any): Promi
   try {
     // In a real implementation, this would interact with the workflow engine
     // to set the workflow status to PAUSED
-    
+
     // For now, we'll store the paused status in our state management
     const workflowStatus = {
       workflowId,
       status: 'PAUSED',
       pausedAt: new Date().toISOString()
     }
-    
+
     await state.set('workflow-status', workflowId, workflowStatus)
-    
+
     logger.info('Workflow status set to PAUSED', { workflowId })
-    
+
   } catch (error) {
     logger.error('Failed to pause workflow', {
       workflowId,
@@ -263,15 +263,15 @@ async function stopWorkflowExecution(workflowId: string, logger: any): Promise<v
   try {
     // In a real implementation, this would send a stop signal to the workflow engine
     // to immediately halt any running steps for this workflow
-    
+
     logger.info('Workflow execution stopped', { workflowId })
-    
+
     // Placeholder for actual workflow engine integration
     // This might involve:
     // - Sending stop signals to running steps
     // - Canceling queued steps
     // - Cleaning up resources
-    
+
   } catch (error) {
     logger.error('Failed to stop workflow execution', {
       workflowId,

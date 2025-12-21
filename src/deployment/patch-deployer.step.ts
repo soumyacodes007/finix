@@ -34,7 +34,7 @@ export const config: EventConfig = {
   })
 }
 
-export const handler = async ({ data, emit, logger, state }: any) => {
+export const handler = async (data: any, { emit, logger, state }: any) => {
   const { incidentId, signature, winningStrategy } = data
 
   logger.info('Patch deployment started', {
@@ -145,7 +145,7 @@ export const handler = async ({ data, emit, logger, state }: any) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown deployment error'
     const deploymentDuration = Date.now() - deploymentStartTime
-    
+
     logger.error('Patch deployment failed', {
       incidentId,
       strategyId: winningStrategy.strategyId,
@@ -164,7 +164,7 @@ export const handler = async ({ data, emit, logger, state }: any) => {
           state,
           logger
         )
-        
+
         logger.info('Deployment rollback completed', {
           incidentId,
           patchId: deploymentResult.patchId
@@ -233,7 +233,7 @@ async function deployPatchToProduction(
 ): Promise<{ success: boolean; error?: string; patchId?: string; patchType?: string; appliedConfiguration?: any }> {
   try {
     const patchId = `patch-${incident.incidentId}-${Date.now()}`
-    
+
     logger.info('Applying patch to production configuration', {
       patchId,
       strategyId: winningStrategy.strategyId,
@@ -242,7 +242,7 @@ async function deployPatchToProduction(
 
     // Parse the patch code
     const patchData = JSON.parse(winningStrategy.patchCode)
-    
+
     // Apply patch based on strategy type
     const deploymentResult = await applyStrategyPatch(
       patchId,
@@ -287,7 +287,7 @@ async function deployPatchToProduction(
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown patch application error'
-    
+
     logger.error('Failed to apply patch to production', {
       strategyId: winningStrategy.strategyId,
       error: errorMessage
@@ -310,7 +310,7 @@ async function applyStrategyPatch(
   try {
     // Determine patch type from the patch data structure
     const patchType = determinePatchType(patchData)
-    
+
     logger.info('Applying strategy patch', {
       patchId,
       patchType,
@@ -323,23 +323,23 @@ async function applyStrategyPatch(
       case 'MODEL_SWAP':
         appliedConfiguration = await applyModelSwapPatch(patchData, incident, state, logger)
         break
-        
+
       case 'TIMEOUT_ADJUSTMENT':
         appliedConfiguration = await applyTimeoutPatch(patchData, incident, state, logger)
         break
-        
+
       case 'RETRY_LOGIC':
         appliedConfiguration = await applyRetryPatch(patchData, incident, state, logger)
         break
-        
+
       case 'FALLBACK_IMPLEMENTATION':
         appliedConfiguration = await applyFallbackPatch(patchData, incident, state, logger)
         break
-        
+
       case 'PARAMETER_TUNING':
         appliedConfiguration = await applyParameterPatch(patchData, incident, state, logger)
         break
-        
+
       default:
         throw new Error(`Unknown patch type: ${patchType}`)
     }
@@ -358,7 +358,7 @@ async function applyStrategyPatch(
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown patch application error'
-    
+
     logger.error('Failed to apply strategy patch', {
       patchId,
       error: errorMessage
@@ -569,11 +569,11 @@ async function performDeploymentRollback(
 
     // Remove deployed patch metadata
     await state.delete('deployed-patches', patchId)
-    
+
     // Remove step configuration changes
     const configKey = `step-config-${signature}`
     await state.delete('step-configurations', configKey)
-    
+
     // Store rollback metadata for audit trail
     const rollbackMetadata = {
       patchId,
@@ -582,9 +582,9 @@ async function performDeploymentRollback(
       reason: 'Deployment failure',
       rollbackMethod: 'automatic'
     }
-    
+
     await state.set('rollback-history', `rollback-${patchId}`, rollbackMetadata)
-    
+
     logger.info('Deployment rollback completed successfully', {
       patchId,
       signature
